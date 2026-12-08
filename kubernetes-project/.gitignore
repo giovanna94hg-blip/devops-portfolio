@@ -1,0 +1,23 @@
+# Kubernetes secrets — el real nunca va a Git; sí va secret.example.yaml
+secret.yaml
+secrets.yaml
+
+# Sistema operativo / editores
+.DS_Store
+**/.DS_Store
+.idea/
+.vscode/
+*.swp
+*~
+
+# Credenciales locales de clúster
+.kube/
+kubeconfig
+*kubeconfig*
+*.pem
+*.key
+
+# Artefactos locales de Helm y logs
+*.tgz
+*.log
+*.tmp

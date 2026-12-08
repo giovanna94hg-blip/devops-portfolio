@@ -1,0 +1,8 @@
+# Docker Lab — ignorar solo artefactos locales, nunca los Dockerfile
+.DS_Store
+.env
+.env.*
+!.env.example
+docker-compose.override.yml
+*.tar
+*.log

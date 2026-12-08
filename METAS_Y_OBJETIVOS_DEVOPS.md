@@ -1,0 +1,345 @@
+# Metas y objetivos del portafolio DevOps
+
+> Documento de referencia personal. Está basado en el estado real de este directorio
+> (`devops-portfolio/`) a fecha de creación. La idea: qué practicar, qué demostrar
+> en cada carpeta, y qué debe ver un reclutador/entrevistador para contratarte
+> como Junior DevOps / Cloud Engineer.
+
+## Cómo usar este documento
+
+- `P0` = obligatorio antes de publicar el portafolio en GitHub (higiene y seguridad).
+- `P1` = núcleo de un perfil Junior DevOps empleable.
+- `P2` = diferenciador, hazlo si sobra tiempo.
+- Cada objetivo tiene una **evidencia**: algo concreto que un empleador puede ver
+  (README, comando, salida, captura, demo). Sin evidencia, el objetivo no cuenta.
+- Marca con `[x]` al completar y anota la fecha. No borres objetivos viejos.
+
+## Foto actual (resumen)
+
+| Carpeta | Estado real | Nivel estimado |
+|---|---|---|
+| `docker-lab/` | Dockerfile básico + `Dockerfile.secure` (nginx no-root, puerto 8080), bind-mount, CI que solo compila la imagen | Básico-intermedio |
+| `kubernetes-project/` | El proyecto más completo: Deployment x2, probes, resources, ConfigMap/Secret, PVC, Service, Ingress Traefik, ServiceAccount, scripts deploy/verify/cleanup, README excelente | Intermedio |
+| `terraform-lab/` | Módulo `modules/server` (EC2 + búsqueda AMI AL2023), variables, tfvars dev/prod, outputs. ⚠️ State files presentes en local | Básico-intermedio |
+| `monitoring-lab/` | `prometheus.yml`, 1 regla de alerta, Alloy→Loki. Sin compose, sin Grafana, sin README | Inicial |
+| `networking-lab/` | README con lista de temas, `dns.md` vacío. Solo teoría enunciada | Inicial |
+
+**Brechas globales** (no existen aún como carpetas, ver §7): CI/CD completo,
+Linux/Bash como laboratorio propio, Ansible/configuración, segundo proyecto en
+nube (red, permisos, coste), y un proyecto integrador final.
+
+---
+
+## 0. Raíz del portafolio — higiene y presentación (P0, hazlo primero)
+
+**Meta:** que un reclutador entienda el portafolio en <2 minutos y que no haya
+nada comprometedor publicado.
+
+- [ ] **P0 · Decidir la estrategia de repos:** un único repo/monorepo
+      `devops-portfolio` con las 5 carpetas, o un repo por proyecto enlazado
+      desde un README raíz. Hoy hay `.git` dentro de `docker-lab/` y
+      `kubernetes-project/` y archivos sueltos (`../`) fuera del proyecto:
+      eso confunde. Recomendado: **monorepo + README raíz**.
+- [ ] **P0 · `.gitignore` global** antes de cualquier `push`:
+      `terraform.tfstate*`, `.terraform/`, `secret.yaml`, `.DS_Store`,
+      `.env`, `*.tfstate.d/`. Hoy `terraform-lab/` contiene `terraform.tfstate`,
+      `terraform.tfstate.backup` y `terraform.tfstate.d/aws-real/` en disco:
+      **nunca deben subir a GitHub** (contienen IDs/IPs reales de AWS).
+- [ ] **P0 · Rotar/revisar credenciales:** si algún state o `secret.yaml` llegó
+      a un remoto, cambiar esas credenciales de AWS/Kubernetes.
+- [ ] **P1 · README raíz del portafolio:** quién eres, foto del stack, tabla de
+      proyectos con enlace, cómo ejecutar cada uno en 1 línea, y "skills" en
+      viñetas (Docker, Kubernetes, Terraform, Prometheus, Linux, CI/CD).
+      **Evidencia:** el README es lo primero que lee un reclutador.
+- [ ] **P1 · LICENSE + badges** (build passing, tecnologías) en el README raíz.
+- [ ] **P1 · Un comando de arranque por proyecto** documentado y probado
+      por otra persona (o por ti desde cero en otra carpeta).
+
+---
+
+## 1. `docker-lab/` — Contenedores
+
+**Meta del empleador:** "Sé crear imágenes reproducibles, pequeñas y seguras,
+y sé lo que pasa dentro del contenedor, no solo ejecutar `docker run`."
+
+### Ya hecho (no rehacer)
+Dockerfile básico con Nginx, `Dockerfile.secure` con imagen pineada `nginx:1.27`,
+usuario no-root, puerto 8080; ejercicio de bind-mount; workflow de GitHub
+Actions que compila la imagen.
+
+### Objetivos
+- [ ] **P0 · `README.md` del laboratorio:** comandos de build/run de ambas
+      imágenes, bind-mount, y explicación de por qué el Dockerfile.secure es
+      más seguro (pin de versión, `USER nginx`, no-root → puerto >1024).
+- [ ] **P0 · `.dockerignore`** (`.git`, `*.md`, temporales) y eliminar
+      `nginx:latest`: siempre versión pineada (reproducibilidad).
+- [ ] **P1 · HEALTHCHECK** en el `Dockerfile.secure` (`curl -f` o `wget`) y
+      demostrar `docker ps` en estado `healthy`.
+- [ ] **P1 · `docker-compose.yml`** que levante la web segura + un servicio
+      extra (p. ej. el node-exporter de `monitoring-lab/`), con red propia.
+      **Evidencia:** `docker compose up` → web accesible en `:8080`.
+- [ ] **P1 · Multi-stage build** con un ejemplo real: compilar una app simple
+      (Go/Node/Python) y quedarte con una imagen final pequeña; comparar
+      `docker images` antes/después en el README.
+- [ ] **P1 · Escaneo de vulnerabilidades:** `trivy image` (o Scout) sobre tu
+      imagen, guardar el informe y corregir al menos 1 hallazgo.
+- [ ] **P1 · Volúmenes con nombre vs bind-mount:** documentar con el ejercicio
+      de `bind-mount-lab/` cuándo usar cada uno y la persistencia al reiniciar.
+- [ ] **P2 · Publicar imagen** a Docker Hub/GHCR con tag por commit SHA desde CI,
+      y que el README enlace a ese registro.
+- [ ] **P2 · Networking de contenedores:** dos contenedores comunicándose por
+      nombre DNS (`web` → `api`) sin IPs; IPs/`inspect` documentados.
+
+**Criterio de "hecho":** otra persona clona y corre compose sin tocar nada;
+el README explica build seguro, healthcheck y escaneo con salidas reales.
+
+**Preguntas típicas de entrevista:** ¿imagen vs contenedor? ¿capas y caché?
+¿por qué no correr como root? ¿diferencia volumen/bind-mount/tmpfs?
+
+---
+
+## 2. `kubernetes-project/` — Kubernetes (tu proyecto estrella)
+
+**Meta del empleador:** "Sé desplegar, observar, depurar y limpiar un workload
+en Kubernetes con buenas prácticas de seguridad y configuración, no solo
+`kubectl apply` de un tutorial."
+
+### Ya hecho (no rehacer)
+Deployment con 2 réplicas, probes readiness/liveness, requests/limits,
+ConfigMap + Secret por `secretKeyRef`, PVC 1Gi RWO montada en `/data` con
+persistencia probada, Service ClusterIP, Ingress con Traefik y host
+`app.local`, ServiceAccount sin automount de token, scripts
+`deploy.sh`/`verify.sh`/`cleanup.sh` (este último verifica contexto y pide
+confirmación explícita), `secret.example.yaml` fuera de Git.
+
+### Objetivos
+- [ ] **P0 · Limpiar el desorden:** `deployment-backup.yaml` y
+      `service-backup.yaml` en la raíz confunden. Bórralos o muévelos a una
+      carpeta `archive/` explicando por qué existen. Un portafolio limpio
+      tiene un único manifiesto por recurso.
+- [ ] **P0 · README: sección de troubleshooting real** — pega 2-3 incidentes
+      que te pasaron (CrashLoopBackOff, ImagePullBackOff, PVC Pending…) con
+      el comando que usaste (`describe`, `logs`, `events`) y la solución.
+      Esto vale más que todo el manifiesto junto en una entrevista.
+- [ ] **P1 · Separación por entornos con Kustomize** (`base/` + `overlays/dev|prod`):
+      mismo código, distinta réplica/tag/imagen por entorno. Es el estándar
+      que piden las empresas frente a YAML sueltos repetidos.
+- [ ] **P1 · HPA (HorizontalPodAutoscaler)** sobre CPU: demuéstralo generando
+      carga y documenta `kubectl get hpa` escalando 2→N.
+- [ ] **P1 · NetworkPolicy** deny-by-default: solo el namespace puede hablar
+      entre pods y solo Ingress entra. Documenta el test (curl que falla).
+- [ ] **P1 · Rolling update y rollback:** cambia la versión de la imagen,
+      muestra `rollout status`, haz `rollout undo` y documenta ambos.
+- [ ] **P1 · Validación en CI:** job de GitHub Actions con
+      `kubectl apply --dry-run=client` / `kubeconform` sobre los manifiestos
+      en cada PR. (Hoy la CI solo existe en `docker-lab/`.)
+- [ ] **P2 · Helm:** empaqueta el mismo proyecto como chart con `values.yaml`
+      (dev/prod) o, al menos, documenta por qué elegiste Kustomize sobre Helm.
+- [ ] **P2 · PodDisruptionBudget** y `runAsNonRoot`/`readOnlyRootFilesystem`
+      + `allowPrivilegeEscalation: false` en el Deployment.
+- [ ] **P2 · Secret externo:** sustituir `secret.yaml` local por External
+      Secrets Operator o Sealed Secrets, explicando el porqué.
+
+**Criterio de "hecho":** `deploy.sh` + `verify.sh` dejan la app sirviendo en
+`app.local`, y el README narra flujo completo (Ingress→Service→Pod), escala,
+persistencia, rollout/rollback y limpieza con salidas reales.
+
+**Preguntas típicas:** ¿Deployment vs StatefulSet? ¿Service vs Ingress?
+¿qué hace una probe readiness vs liveness? ¿dónde viven los secretos y por qué
+un Secret de K8s no es "seguro" por sí solo?
+
+---
+
+## 3. `terraform-lab/` — Infraestructura como código (AWS)
+
+**Meta del empleador:** "Sé escribir IaC modular, con estado remoto y seguro,
+costes controlados y entornos separados — no un `main.tf` con una EC2 suelta."
+
+### Ya hecho (no rehacer)
+Módulo reutilizable `modules/server` que crea una EC2 con AMI Amazon Linux 2023
+buscada por data source si no se pasa AMI, variables tipadas con descripción,
+outputs útiles (IP pública/privada, AZ, instance ID), ficheros `dev.tfvars`
+(t3.micro) y `prod.tfvars` (t3.small).
+
+### Objetivos
+- [ ] **P0 · Sacar el state de Git y a remoto:** backend en S3 con cifrado +
+      DynamoDB (o S3 lock nativo) para el lock, `.gitignore` en el lab,
+      y documentar en el README el procedimiento de migración de estado local
+      → remoto. Este es EL punto que miran primero en IaC.
+- [ ] **P0 · Corregir la inconsistencia dev/prod:** `main.tf` instancia
+      `dev_server` con nombre fijo `"dev"` aunque uses `prod.tfvars`
+      (cambia tipo y entorno, pero el tag Name seguiría siendo "dev").
+      Parametriza nombre/entorno o usa `for_each`/workspaces por entorno.
+- [ ] **P1 · `README.md` del lab:** arquitectura, `init/plan/apply/destroy`,
+      cómo elegir tfvars por entorno, coste estimado mensual (t3.micro ≈ gratis
+      tier) y cómo **destruir** para no pagar.
+- [ ] **P1 · Red mínima propia:** módulo o recursos `aws_vpc` + subred pública
+      + security group con SSH solo desde tu IP y 80/443 abiertos — en vez de
+      usar la VPC/SG por defecto (hoy `security_group_ids` = null).
+- [ ] **P1 · Estándar de tags comunes** (`Project`, `Owner`, `ManagedBy=terraform`)
+      vía bloque `default_tags` en el provider.
+- [ ] **P1 · Calidad en CI:** `terraform fmt -check`, `terraform validate` y
+      `plan` en PR (sin credenciales reales: secretos de repo o `-backend=false`).
+- [ ] **P1 · Output de conexión:** output listo para copiar
+      (`ssh ec2-user@<ip>`) y, opcional, `user_data` que instale Docker y deje
+      un `docker-compose` sirviendo algo (CloudInit documentado).
+- [ ] **P2 · Segundo recurso realista:** S3 para estáticos o RDS pequeña con
+      parametrización; explica elección de instance/storage y backup.
+- [ ] **P2 · Pruebas:** `terraform test` (`.tftest.hcl`) de al menos el módulo
+      server (nombre/tipo de instancia esperados).
+
+**Criterio de "hecho":** `terraform plan` limpio desde cero, aplicado y
+destruido sin tocar claves a mano, estado fuera de Git, README con coste y
+con el porqué de cada decisión.
+
+**Preguntas típicas:** ¿dónde vive el state y quién lo bloquea? ¿`plan` vs
+`apply`? ¿módulo vs recurso? ¿cómo evitas sorpresas de coste?
+
+---
+
+## 4. `monitoring-lab/` — Observabilidad (Prometheus + Loki)
+
+**Meta del empleador:** "Sé poner métricas y logs, crear una alerta que se
+dispara de verdad y enseñarla en un dashboard. Sin esto, operar es adivinar."
+
+### Ya hecho (no rehacer)
+`prometheus.yml` scrapeando Prometheus (`:9090`) y node-exporter (`:9100`),
+una regla de alerta de CPU alta (`alert-rules.yml`), y recogida de logs de
+contenedores con Grafana Alloy → Loki (`alloy/config.alloy`).
+
+### Objetivos
+- [ ] **P0 · `docker-compose.yml` del stack completo:** Prometheus,
+      node-exporter, Grafana, Loki, Alloy — con volúmenes persistentes y
+      red interna. Hoy los ficheros existen pero **nada los ejecuta junto**:
+      un reclutador no puede reproducirlo. Este es el entregable nº1 del lab.
+- [ ] **P0 · `README.md`:** arquitectura (quién scrapea a quién, puertos),
+      cómo abrir Grafana/Prometheus, y los 3-4 comandos para verificar
+      (`/targets` en estado UP, `promtool check rules`).
+- [ ] **P1 · Grafana aprovisionado** (datasources Prometheus+Loki por código,
+      no a mano) + **1 dashboard importado/exportado como JSON en el repo**
+      (Node Exporter Full o uno propio de tus contenedores). Captura en README.
+- [ ] **P1 · Alertmanager:** recibe la alerta de CPU, avísa por un canal
+      reproducible (receptor webhook/discord/email de lab) y documenta la
+      alerta disparada **provocándola** (contenedor con carga) con captura.
+      Una alerta que nunca se ha visto disparar no cuenta.
+- [ ] **P1 · Más reglas útiles:** disco >85%, memoria >90%, target caído
+      (`up == 0`) con `for:` y severidades; validadas con `promtool test rules`.
+- [ ] **P1 · 5 consultas PromQL documentadas** en el README con su resultado:
+      CPU, memoria, disco, red, contenedores caídos.
+- [ ] **P2 · Producer->consumidor completo:** que Alloy envíe también logs de
+      la app de `docker-lab` y que en Grafana se vean consultas LogQL
+      (`{container="..."}`) con ejemplos en el README.
+- [ ] **P2 · Retención y límites:** Loki/Prometheus con retención por
+      tiempo/tamaño y nota de coste en el README.
+
+**Criterio de "hecho":** `docker compose up` deja Grafana con datos reales de
+tu máquina, una alerta se dispara en directo y queda capturada/documentada.
+
+**Preguntas típicas:** ¿métricas vs logs vs trazas? ¿pull vs push?
+¿qué significa `for: 1m`? ¿qué harías si un target está DOWN?
+
+---
+
+## 5. `networking-lab/` — Redes (tu carpeta más vacía)
+
+**Meta del empleador:** "Entiendo IP/DNS/puertos/firewalls lo bastante bien
+como para depurar por qué un servicio no responde." Es la base de todo lo
+demás (en K8s ya usas ClusterIP, Ingress y hostnames sin explicarlos aquí).
+
+### Ya hecho (no rehacer)
+Un README con la lista de temas y un `dns.md` **vacío**. Es decir: enunciado,
+nada practicado todavía. Parte de cero aquí.
+
+### Objetivos
+- [ ] **P0 · Redactar `dns.md` de verdad:** qué es un registro A/AAAA/CNAME/MX/TXT,
+      cómo resolver (`dig`, `nslookup`, `host`), TTL y caché, y cómo apuntas
+      `app.local` a tu máquina (`/etc/hosts`) para el lab de Kubernetes.
+- [ ] **P1 · IP y subnetting con ejercicios resueltos:** calcula redes/broadcast/
+      rango útil de 3 subredes a mano y muestra las herramientas
+      (`ip addr`, `ipcalc`). Documento corto por tema en la carpeta.
+- [ ] **P1 · TCP vs UDP en la práctica:** `ss -tlnp`/`netstat`, qué puertos
+      abren tus labs (80, 8080, 9090, 3000…) y qué pasa si están ocupados.
+- [ ] **P1 · Troubleshooting paso a paso (guía reutilizable):**
+      "no carga la web" → DNS → `curl -v` → puerto abierto → firewall →
+      logs del contenedor. Escríbela como checklist en un `troubleshooting.md`.
+- [ ] **P1 · Firewall/Security Groups:** la regla SSH-desde-mi-IP del lab de
+      Terraform explicada aquí (qué es un SG, estadoful, 0.0.0.0/0 peligroso).
+- [ ] **P1 · DHCP y NAT conceptuales con un ejemplo casero:** qué IP tiene tu
+      Mac, puerta de enlace, y qué cambia con NAT (tu Terraform y tu Ingress
+      dependen de ello). Captura de `route`/`ifconfig` (datos anonimizados).
+- [ ] **P2 · Mini-lab con Docker networks:** red bridge custom, contenedores
+      hablándose por nombre, y `docker network inspect` documentado
+      (enlaza con §1).
+- [ ] **P2 · Certificado local:** HTTPS en `app.local` con mkcert/Traefik TLS
+      y DNS-over-HTTPS explicado en 1 página.
+
+**Criterio de "hecho":** cada tema tiene 1 página con concepto + comando +
+salida real + "por qué me importa en DevOps". `dns.md` ya no está vacío.
+
+**Preguntas típicas:** ¿qué pasa al teclear una URL? (DNS→TCP→TLS→HTTP)
+¿puerto vs socket? ¿qué es un balanceador? ¿stateful firewall?
+
+---
+
+## 6. Orden recomendado y calendario orientativo
+
+No hagas las 5 carpetas en paralelo: en cadena, porque cada una reutiliza la
+anterior. Ritmo sugerido (adáptalo): ~2 sesiones/semana por bloque.
+
+1. **Semana 1 — Higiene (§0) + README raíz + `dns.md` (§5 P0).**
+   Publicable y seguro desde el día 1.
+2. **Semanas 2-3 — Docker (§1 completo) + compose.** Tu app ya corre sola.
+3. **Semanas 4-5 — Monitoring (§4): compose + Grafana + alerta disparada.**
+   Lo más "operativo" y lo que más se nota nuevo en entrevistas.
+4. **Semanas 6-8 — Terraform (§3): backend remoto, red propia, CI.**
+   Y conecta: la EC2 levanta tu compose de Docker (§1) con user_data.
+5. **Semanas 9-10 — Kubernetes (§2): Kustomize, HPA, NetworkPolicy, CI.**
+6. **Semana 11-12 — Proyecto integrador (§7).**
+
+---
+
+## 7. Carpetas que faltan — nuevos directorios a crear
+
+- [ ] **`ci-cd-lab/`** o workflows por proyecto: pipeline que en cada PR haga
+      build (Docker), tests, escaneo (Trivy), validación (kubeconform,
+      `terraform fmt/validate`) y despliegue a un entorno efímero.
+      *Evidencia:* PR con pipeline verde y una release/tag automático.
+- [ ] **`linux-lab/`** (Bash + sistema): scripts que ya usas en K8s merecen
+      carpeta propia — permisos, usuarios, systemd, `journalctl`, cron,
+      `awk/sed/grep`, proceso de añadir un usuario con sudo y auditarlo.
+- [ ] **`ansible-lab/`** (P2): aprovisionar la EC2 de Terraform con Ansible
+      en vez de user_data; idempotencia demostrada ejecutando 2 veces.
+- [ ] **`capstone-project/`** ⭐ El proyecto que une todo y que cuentas en
+      la entrevista: Terraform crea la infraestructura → CI construye y
+      publica la imagen → se despliega en K8s (o ECS) → Prometheus/Grafana
+      lo monitorizan → una alerta salta de verdad. README con diagrama,
+      decisiones, costes y demo en vídeo/capturas.
+- [ ] **`docs/`** (transversal): diario de aprendizaje — hoy tus labs viven
+      en carpetas, pero tus notas sueltas están fuera del portafolio.
+      Todo lo que aprendas debería terminar dentro del repo, enlazado.
+
+---
+
+## 8. Checklist final antes de buscar trabajo
+
+- [ ] Ningún secreto, `.tfstate` ni `.DS_Store` en Git (revisado con
+      `git log --all --full-history -- "**secret*"` y `gitleaks`/`trufflehog`).
+- [ ] Cada carpeta tiene README ejecutable por un tercero.
+- [ ] CI verde en todos los repos/proyectos que declares.
+- [ ] Cada proyecto tiene capturas o salidas reales (no solo código).
+- [ ] El proyecto integrador cuenta una historia completa de principio a fin.
+- [ ] Sabes explicar en voz alta, sin leer: flujo de red de tu app, cómo
+      despliegas y reviertes, dónde está el state, y qué alerta vigila qué.
+- [ ] CV/LinkedIn enlazan al repo y nombran las mismas evidencias de aquí.
+
+---
+
+## 9. Registro rápido de avance
+
+| Fecha | Carpeta | Objetivo completado | Evidencia (enlace/captura) |
+|---|---|---|---|
+| | | | |
+
+> Consejo: cuando dudes entre "aprender una herramienta nueva" o "documentar/
+> probar lo que ya tienes", elige lo segundo. En Junior DevOps contratan a
+> quien demuestra, no a quien acumula cursos.

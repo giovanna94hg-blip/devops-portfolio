@@ -1,0 +1,89 @@
+# ============================================================
+# .gitignore global — devops-portfolio
+# Antes de cada commit: revisa con `git status` qué va a subir.
+# Regla de oro: secretos y state files NUNCA van a Git.
+# ============================================================
+
+# ---------- Sistema operativo / editores ----------
+.DS_Store
+**/.DS_Store
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# ---------- Secretos y credenciales (CRÍTICO) ----------
+# Solo se suben ficheros de EJEMPLO: secret.example.yaml, .env.example
+.env
+.env.*
+!.env.example
+!**/.env.example
+secret.yaml
+secrets.yaml
+**/secret.yaml
+credentials
+credentials.json
+*.pem
+*.key
+*.p12
+*.pfx
+.aws/
+.kube/
+kubeconfig
+*kubeconfig*
+
+# ---------- Terraform (CRÍTICO) ----------
+# El state contiene IDs/IPs reales: vive en backend remoto (S3), no aquí.
+# OJO: .terraform.lock.hcl SÍ se commitea (fija versiones del provider).
+**/.terraform/
+.terraform/
+*.tfstate
+*.tfstate.*
+**/terraform.tfstate.d/
+crash.log
+crash.*.log
+*.tfplan
+tfplan
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+*.auto.tfvars
+*.auto.tfvars.json
+*.lock.info
+# Nota: dev.tfvars / prod.tfvars se revisan a mano antes de commitear;
+# si un tfvars lleva un secreto, pásalo a TF_VAR_<nombre> por entorno.
+
+# ---------- Kubernetes / Helm (local) ----------
+*.tgz
+charts/*.tgz
+
+# ---------- Docker (local) ----------
+docker-compose.override.yml
+*.tar
+
+# ---------- Datos locales de monitoreo ----------
+**/prometheus-data/
+**/grafana-data/
+**/loki-data/
+**/alertmanager-data/
+
+# ---------- Logs, temporales y cachés ----------
+*.log
+*.tmp
+*.pid
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+node_modules/
+dist/
+build/
+coverage/
+.pytest_cache/
+.mypy_cache/

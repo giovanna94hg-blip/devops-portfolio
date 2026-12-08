@@ -1,0 +1,25 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: web-config
+  namespace: k8s-project
+data:
+  APP_NAME: "DevOps Kubernetes Project"
+  APP_ENV: "development"
+  APP_MESSAGE: "Mi primera aplicacion integradora en Kubernetes"
+
+  index.html: |
+    <!DOCTYPE html>
+    <html lang="es">
+    <head>
+      <meta charset="UTF-8">
+      <title>DevOps Kubernetes Project</title>
+    </head>
+    <body>
+      <h1>Aplicacion desplegada correctamente</h1>
+      <h2>Proyecto integrador Kubernetes</h2>
+      <p>Entorno: development</p>
+      <p>Infraestructura: Kubernetes</p>
+      <p>Contenedor: Nginx</p>
+    </body>
+    </html>

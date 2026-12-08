@@ -1,0 +1,36 @@
+name: Docker Lab CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Inspect workspace
+        run: |
+          pwd
+          ls -la
+          find . -maxdepth 2 -type f -not -path './.git/*'
+
+      - name: Check required files
+        run: |
+          echo "Checking Dockerfile"
+          test -f Dockerfile
+          echo "Dockerfile OK"
+
+          echo "Checking index.html"
+          test -f index.html
+          echo "index.html OK"
+
+          echo "Archivos requeridos encontrados"
+
+      - name: Build Docker image
+        run: docker build -t mi-web-ci:test .

@@ -1,0 +1,17 @@
+FROM nginx:1.27
+
+COPY index.html /usr/share/nginx/html/index.html
+COPY nginx.conf.secure /etc/nginx/nginx.conf
+
+RUN mkdir -p /tmp/nginx-cache/client_temp \
+    /tmp/nginx-cache/proxy_temp \
+    /tmp/nginx-cache/fastcgi_temp \
+    /tmp/nginx-cache/uwsgi_temp \
+    /tmp/nginx-cache/scgi_temp \
+    /tmp/nginx-run \
+    && chown -R nginx:nginx /tmp/nginx-cache /tmp/nginx-run \
+    && sed -i 's/listen       80;/listen       8080;/' /etc/nginx/conf.d/default.conf
+
+USER nginx
+
+EXPOSE 8080

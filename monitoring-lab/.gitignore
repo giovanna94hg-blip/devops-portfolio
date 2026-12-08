@@ -1,0 +1,16 @@
+# Monitoring Lab — datos locales de los servicios, no las configs
+.DS_Store
+.env
+.env.*
+!.env.example
+docker-compose.override.yml
+
+# Volúmenes/datos generados al ejecutar el stack
+prometheus-data/
+grafana-data/
+loki-data/
+alertmanager-data/
+data/
+
+*.log
+*.tmp

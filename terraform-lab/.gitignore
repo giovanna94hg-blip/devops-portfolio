@@ -1,0 +1,30 @@
+# Terraform Lab — el STATE nunca va a Git (IDs/IPs reales de AWS).
+# Debe vivir en un backend remoto (S3 + lock). Ver METAS_Y_OBJETIVOS_DEVOPS.md §3.
+# OJO: .terraform.lock.hcl SÍ se commitea (fija la versión del provider AWS).
+
+.terraform/
+*.tfstate
+*.tfstate.*
+terraform.tfstate.d/
+crash.log
+crash.*.log
+*.tfplan
+tfplan
+
+# Overrides locales y variables automáticas (pueden llevar secretos)
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+*.auto.tfvars
+*.auto.tfvars.json
+*.lock.info
+
+# Secretos y SO
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials
+.DS_Store

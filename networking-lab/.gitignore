@@ -1,0 +1,7 @@
+# Networking Lab
+.DS_Store
+.env
+.env.*
+!.env.example
+*.log
+*.tmp
