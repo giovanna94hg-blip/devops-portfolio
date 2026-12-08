@@ -2,9 +2,15 @@ name: Docker Lab CI
 
 on:
   push:
-    branches: [master]
+    branches: [main]
+    paths:
+      - "docker-lab/**"
+      - ".github/workflows/docker-ci.yml"
   pull_request:
-    branches: [master]
+    branches: [main]
+    paths:
+      - "docker-lab/**"
+      - ".github/workflows/docker-ci.yml"
 
 jobs:
   validate:
@@ -15,12 +21,14 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Inspect workspace
+        working-directory: docker-lab
         run: |
           pwd
           ls -la
           find . -maxdepth 2 -type f -not -path './.git/*'
 
       - name: Check required files
+        working-directory: docker-lab
         run: |
           echo "Checking Dockerfile"
           test -f Dockerfile
@@ -28,9 +36,10 @@ jobs:
 
           echo "Checking index.html"
           test -f index.html
-          echo "index.html OK"
+          echo "Index.html OK"
 
           echo "Archivos requeridos encontrados"
 
       - name: Build Docker image
+        working-directory: docker-lab
         run: docker build -t mi-web-ci:test .
