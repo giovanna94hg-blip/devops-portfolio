@@ -1,0 +1,15 @@
+# Proveedor de dashboards: Grafana importa (y mantiene sincronizados)
+# los JSON de /var/lib/grafana/dashboards dentro de la carpeta indicada.
+apiVersion: 1
+
+providers:
+  - name: dashboards
+    orgId: 1
+    folder: Monitoring Lab
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 30
+    allowUiUpdates: true
+    options:
+      path: /var/lib/grafana/dashboards
+      foldersFromFilesStructure: false

@@ -61,6 +61,25 @@ Consultas de ejemplo:
 - PromQL: `up`, `100 * (1 - avg(rate(node_cpu_seconds_total{mode="idle"}[5m])))`
 - LogQL: `{container="monitoring-lab-prometheus-1"}`
 
+## Grafana aprovisionado por código
+
+Nada se configura a mano en la UI: al arrancar, Grafana aplica
+`grafana/provisioning/` automáticamente.
+
+- **Datasources** (`grafana/provisioning/datasources/datasources.yml`):
+  Prometheus (`uid: prometheus`, por defecto) y Loki (`uid: loki`), usando
+  los nombres de servicio de Compose. Los UIDs fijos permiten que el
+  dashboard los referencie de forma estable entre recreaciones.
+- **Dashboard** (`grafana/dashboards/monitoring-lab-overview.json`):
+  *Monitoring Lab Overview* en la carpeta **Monitoring Lab** — targets UP,
+  CPU %, memoria %, disco % y logs recientes del stack. El proveedor
+  (`grafana/provisioning/dashboards/provider.yml`) sincroniza el JSON
+  cada 30s: editar el archivo commiteado es la fuente de verdad.
+
+Verificable por API:
+`curl -u admin:admin http://localhost:3000/api/datasources` y
+`curl -u admin:admin http://localhost:3000/api/search?type=dash-db`.
+
 ## Decisiones y troubleshooting documentado
 
 - **DNS de servicio:** en la red de Compose los servicios se resuelven por su
@@ -89,10 +108,12 @@ Consultas de ejemplo:
 | `prometheus.yml` | Targets: `prometheus:9090` y `node-exporter:9100` |
 | `alert-rules.yml` | Alerta `HighCPUUsage` (CPU > 80% durante 1m) |
 | `alloy/config.alloy` | Descubrimiento Docker → Loki, con filtro `logging=true` |
+| `grafana/provisioning/` | Datasources (Prometheus/Loki) y proveedor de dashboards |
+| `grafana/dashboards/monitoring-lab-overview.json` | Dashboard *Monitoring Lab Overview* (5 paneles) |
 | `.env.example` | Plantilla de credenciales de Grafana |
 
 ## Siguientes pasos
 
-- [ ] Datasources de Grafana aprovisionados por código (Prometheus + Loki)
-- [ ] Dashboard importado y versionado en el repo
+- [x] Datasources de Grafana aprovisionados por código (Prometheus + Loki)
+- [x] Dashboard importado y versionado en el repo
 - [ ] Alertmanager conectado a la regla `HighCPUUsage` y alerta disparada en directo

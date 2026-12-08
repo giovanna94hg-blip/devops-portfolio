@@ -23,7 +23,7 @@ Este repositorio reúne mis laboratorios y proyectos con evidencia real
 | [`kubernetes-project/`](./kubernetes-project/) | Deployment (2 réplicas, probes, resources), ConfigMap/Secret, PVC persistente, Service, Ingress con Traefik, ServiceAccount de mínimo privilegio y scripts de deploy/verify/cleanup en Bash | ✅ Completo y documentado |
 | [`docker-lab/`](./docker-lab/) | Imagen Nginx básica y versión segura (versión pineada, usuario no-root, puerto 8080), bind-mounts y CI que compila la imagen en cada push/PR | ✅ Funcional |
 | [`terraform-lab/`](./terraform-lab/) | Módulo reutilizable que crea una instancia EC2 en AWS (AMI Amazon Linux 2023 buscada por data source), variables tipadas, tfvars por entorno y outputs de conexión | 🟡 State local — backend remoto S3 en curso |
-| [`monitoring-lab/`](./monitoring-lab/) | Configuración de Prometheus + node-exporter, regla de alerta de CPU y recogida de logs de contenedores con Grafana Alloy → Loki | 🟡 Configs listas — compose del stack en curso |
+| [`monitoring-lab/`](./monitoring-lab/) | Stack completo con Docker Compose: Prometheus + node-exporter, regla de alerta de CPU, logs de contenedores con Grafana Alloy → Loki, y datasources/dashboards de Grafana aprovisionados por código | ✅ Funcional |
 | [`networking-lab/`](./networking-lab/) | Fundamentos de redes para DevOps: DNS, IP/subnetting, TCP/UDP, NAT, firewalls y troubleshooting | 🟡 En curso |
 
 📋 **Roadmap completo con metas y objetivos por carpeta:**
@@ -64,11 +64,25 @@ terraform apply -var-file=dev.tfvars
 terraform destroy -var-file=dev.tfvars # siempre destruir al terminar
 ```
 
-### Monitoring y Networking
+### Monitoring — stack de observabilidad
+
+```bash
+cd monitoring-lab
+docker compose up -d
+docker compose ps
+# Grafana:    http://localhost:3000  (admin/admin en laboratorio)
+# Prometheus: http://localhost:9090  (Status → Targets: ambos UP)
+docker compose down   # conserva los datos; `down -v` los borra
+```
+
+Detalle, arquitectura y troubleshooting en
+[`monitoring-lab/`](./monitoring-lab/).
+
+### Networking
 
 En construcción activa: ver el estado y los objetivos concretos en
-[`monitoring-lab/`](./monitoring-lab/) y [`networking-lab/`](./networking-lab/),
-y el detalle en el [roadmap](./METAS_Y_OBJETIVOS_DEVOPS.md).
+[`networking-lab/`](./networking-lab/) y el detalle en el
+[roadmap](./METAS_Y_OBJETIVOS_DEVOPS.md).
 
 ---
 
