@@ -5,6 +5,15 @@ discovery.docker "containers" {
 discovery.relabel "containers" {
   targets = discovery.docker.containers.targets
 
+  // Recoleccion opt-in: solo contenedores etiquetados logging=true.
+  // Sin este filtro Alloy lee el historico completo de TODOS los
+  // contenedores del host y Loki rechaza las entradas >7 dias.
+  rule {
+    source_labels = ["__meta_docker_container_label_logging"]
+    regex         = "true"
+    action        = "keep"
+  }
+
   rule {
     source_labels = ["__meta_docker_container_name"]
     regex         = "/(.*)"
