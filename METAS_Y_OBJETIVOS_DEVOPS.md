@@ -216,7 +216,10 @@ outputs útiles (IP pública/privada, AZ, instance ID), ficheros `dev.tfvars`
       ✅ 2026-12-09 — Módulo `modules/network` creado e integrado (la EC2 ya
       no usa subnet/SG por defecto); validación `/32` probada en negativo
       (`0.0.0.0/0` rechazado) y plan en verde con 11 recursos a crear.
-      Sin aplicar todavía (apply+destroy, paso siguiente).
+      ✅ Apply+destroy real el 2026-12-09 con la IP del operador tomada
+      en terminal (nunca impresa ni commiteada): 11 creados y verificados
+      por CLI (SG SSH solo /32), plan convergente y destroy total
+      (VPC/subnet/SG inexistentes, 0 EC2 vivas).
 - [ ] **P1 · Estándar de tags comunes** (`Project`, `Owner`, `ManagedBy=terraform`)
       vía bloque `default_tags` en el provider.
 - [ ] **P1 · Calidad en CI:** `terraform fmt -check`, `terraform validate` y
@@ -408,6 +411,7 @@ anterior. Ritmo sugerido (adáptalo): ~2 sesiones/semana por bloque.
 | 2026-12-09 | terraform-lab (§3) | Corregida inconsistencia dev/prod: `server_name` parametrizado con fallback a entorno; planes dev/prod/fallback correctos | `plan` dev → Name=dev/t3.micro; prod → Name=prod/t3.small; solo entorno → Name=production |
 | 2026-12-09 | terraform-lab (§3) | Ciclo real completo: `apply` crea la EC2 dev, verificación por AWS CLI, `plan` convergente (No changes) y `destroy` en la misma sesión | EC2 `running` t3.micro con tags correctos → destruida (0 vivas; state remoto vacío, 15 versiones en S3); coste: minutos |
 | 2026-12-09 | terraform-lab (§3) | Red propia implementada como módulo `modules/network` (VPC, subred pública, IGW, SG SSH /32 validado) e integrada con la EC2; verificada por plan sin aplicar | Negativo `0.0.0.0/0` rechazado; plan: 11 to add (10 red + EC2); IP real solo por variable de terminal, nunca en el repo |
+| 2026-12-09 | terraform-lab (§3) | Ciclo completo de la red: apply de los 11 recursos con la IP real del operador (solo en terminal), verificación por CLI y destroy total en la misma sesión | SG: 22 solo /32 (sanitizado), 80/443 públicos; EC2 running en subnet/SG propios → todo destruido (0 vivas, 26 versiones en S3) |
 
 > Consejo: cuando dudes entre "aprender una herramienta nueva" o "documentar/
 > probar lo que ya tienes", elige lo segundo. En Junior DevOps contratan a

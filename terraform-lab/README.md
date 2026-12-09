@@ -20,8 +20,11 @@ main.tf ──► módulos/network ──► VPC + subred pública + SG ──�
 - El módulo `modules/network/` crea la VPC `10.0.0.0/16`, una subred
   pública `10.0.1.0/24` con IP pública automática, Internet Gateway, ruta
   por defecto y el security group de la EC2 (SSH solo desde tu IP `/32`,
-  HTTP/HTTPS públicos, egreso libre). Sin aplicar todavía: verificado por
-  plan (11 recursos a crear: 10 de red + la EC2).
+  HTTP/HTTPS públicos, egreso libre). Aplicado y destruido el 2026-12-09
+  (con la IP real tomada en la terminal, nunca impresa ni commiteada):
+  el apply creó los 11 recursos, la CLI confirmó VPC/subnet/SG/EC2 con
+  las reglas esperadas (SSH solo `/32`), el plan dio *No changes* y el
+  destroy posterior los eliminó todos (0 instancias vivas).
 - El módulo `modules/server/` recibe nombre, entorno, tipo de instancia, AMI
   opcional, key pair, subnet y security groups opcionales, y expone outputs
   útiles (ID, IPs pública/privada, AZ, tipo).
