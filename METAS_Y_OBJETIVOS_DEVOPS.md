@@ -402,6 +402,7 @@ anterior. Ritmo sugerido (adáptalo): ~2 sesiones/semana por bloque.
 | 2026-12-09 | Raíz (§0/§4/§8) | Roadmap actualizado con `[x]` honestos y su evidencia; secretos/state re-verificados en GitHub e historial | Árbol remoto limpio; `gitleaks` queda pendiente (ver §8) |
 | 2026-12-09 | terraform-lab (§3) | Backend remoto S3 creado por bootstrap CLI (lock nativo, versionado, cifrado); state local migrado; EC2 ficticia de mock retirada del state; plan en verde sin apply | Bucket `devops-portfolio-tfstate-782788223481` (objeto `terraform-lab/terraform.tfstate`); `plan`: 1 to add; coste aplicado: $0 |
 | 2026-12-09 | terraform-lab (§3) | Corregida inconsistencia dev/prod: `server_name` parametrizado con fallback a entorno; planes dev/prod/fallback correctos | `plan` dev → Name=dev/t3.micro; prod → Name=prod/t3.small; solo entorno → Name=production |
+| 2026-12-09 | terraform-lab (§3) | Ciclo real completo: `apply` crea la EC2 dev, verificación por AWS CLI, `plan` convergente (No changes) y `destroy` en la misma sesión | EC2 `running` t3.micro con tags correctos → destruida (0 vivas; state remoto vacío, 15 versiones en S3); coste: minutos |
 
 > Consejo: cuando dudes entre "aprender una herramienta nueva" o "documentar/
 > probar lo que ya tienes", elige lo segundo. En Junior DevOps contratan a

@@ -60,7 +60,14 @@ aws s3api put-bucket-encryption --bucket <bucket> \
    `us-east-1`. Se retiró esa instancia ficticia del state remoto con
    `terraform state rm` (sin tocar AWS).
 4. Resultado: `terraform plan` en verde proponiendo **crear** la EC2 de la
-   configuración (1 to add). **No se aplicó nada** en esta sesión.
+   configuración (1 to add).
+5. **Ciclo apply→destroy real (2026-12-09):** `apply` creó la `t3.micro`
+   (`running` en `us-east-1c`, tags `Name=dev`/`Environment=dev` e IP
+   pública verificados por AWS CLI); el `plan` posterior dio
+   *No changes* (state ≡ realidad) y el `destroy` de la misma sesión la
+   eliminó: 0 instancias vivas (`terminated` residual de la API, sin
+   coste) y state remoto sin recursos gestionados. Coste del ciclo:
+   minutos de EC2.
 
 Los archivos `terraform.tfstate*` que puedan quedar en local están en
 `.gitignore`: el state contiene IDs e IPs reales y no debe entrar a Git
