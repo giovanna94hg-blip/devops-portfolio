@@ -24,6 +24,11 @@ provider "aws" {
   profile = var.aws_profile
 }
 
+locals {
+  # user_data opcional: script que instala Docker y levanta la web segura.
+  web_user_data = var.enable_web_user_data ? file("${path.module}/user_data/web-docker.sh") : null
+}
+
 # Red propia: VPC + subred publica + SG (SSH solo desde tu IP /32).
 module "network" {
   source = "./modules/network"
@@ -45,4 +50,5 @@ module "dev_server" {
   subnet_id              = module.network.public_subnet_id
   vpc_security_group_ids = [module.network.security_group_id]
   enable_monitoring      = var.enable_monitoring
+  user_data              = local.web_user_data
 }

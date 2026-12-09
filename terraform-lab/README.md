@@ -33,6 +33,22 @@ main.tf ──► módulos/network ──► VPC + subred pública + SG ──�
   dev/prod* abajo).
 - El provider toma el perfil de AWS por variables al ejecutar
   (`TF_VAR_aws_profile` / `AWS_PROFILE`), nunca escrito en el código.
+- **Web por `user_data`** (`enable_web_user_data = true` en `dev.tfvars`):
+  el script `user_data/web-docker.sh` instala Docker en la EC2, baja los
+  plugins oficiales pineados de Compose (v5.8.1) y Buildx (v0.39.1 —
+  Compose v5 lo exige para `build` y AL2023 no lo trae), escribe en
+  `/opt/devops-lab` los archivos de `docker-lab/` (`Dockerfile.secure`,
+  `nginx.conf.secure`, `index.html`) y los levanta por Compose en
+  `80:8080`. Limitación conocida: son *copias embebidas*; lo correcto a
+  futuro es publicar la imagen en un registro y hacer solo `pull`.
+- **Ciclo real con web (2026-12-09):** el primer arranque falló en
+  cloud-init (`compose build requires buildx`) — diagnosticado con
+  `aws ec2 get-console-output`, sin SSH. Corregido el script, la instancia
+  se reemplazó con `terraform apply -replace=module.dev_server.aws_instance.this`
+  (cambiar `user_data` en el provider v6 es *in-place* y no re-ejecuta
+  cloud-init en una instancia viva). La web respondió HTTP 200 con el
+  contenido esperado en ~1 min de sondeo; después, destroy total
+  (0 instancias vivas, state remoto vacío).
 
 ## Backend remoto (S3 + lock nativo)
 
@@ -140,4 +156,5 @@ en el state) y no es visible en AWS.
 | `dev.tfvars` / `prod.tfvars` | Valores por entorno (sin secretos) |
 | `modules/server/` | Módulo reutilizable de EC2 (data AMI + instancia) |
 | `modules/network/` | Módulo de red: VPC, subred pública, IGW, rutas y SG con SSH /32 |
+| `user_data/web-docker.sh` | cloud-init: Docker + Compose/Buildx pineados + web segura en `/opt/devops-lab` |
 | `.terraform.lock.hcl` | Versiones fijadas del provider AWS (sí va a Git) |

@@ -26,6 +26,12 @@ variable "key_name" {
   default     = null
 }
 
+variable "user_data" {
+  description = "Script cloud-init para la EC2 (user_data). Si es null, la instancia arranca sin script"
+  type        = string
+  default     = null
+}
+
 variable "subnet_id" {
   description = "Subnet ID (si es null se usa la de la VPC por defecto)"
   type        = string

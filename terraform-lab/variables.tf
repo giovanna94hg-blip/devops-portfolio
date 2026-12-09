@@ -38,6 +38,12 @@ variable "environment" {
   default     = "dev"
 }
 
+variable "enable_web_user_data" {
+  description = "Si es true, la EC2 instala Docker por user_data y levanta la web segura de docker-lab en el puerto 80"
+  type        = bool
+  default     = false
+}
+
 variable "enable_monitoring" {
   description = "Activar monitoreo detallado"
   type        = bool

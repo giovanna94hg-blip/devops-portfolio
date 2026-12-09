@@ -31,6 +31,7 @@ resource "aws_instance" "this" {
   vpc_security_group_ids = length(var.vpc_security_group_ids) > 0 ? var.vpc_security_group_ids : null
 
   monitoring = var.enable_monitoring
+  user_data  = var.user_data
 
   tags = {
     Name        = var.server_name

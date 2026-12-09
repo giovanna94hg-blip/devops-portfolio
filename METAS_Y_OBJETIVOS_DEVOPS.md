@@ -224,9 +224,15 @@ outputs útiles (IP pública/privada, AZ, instance ID), ficheros `dev.tfvars`
       vía bloque `default_tags` en el provider.
 - [ ] **P1 · Calidad en CI:** `terraform fmt -check`, `terraform validate` y
       `plan` en PR (sin credenciales reales: secretos de repo o `-backend=false`).
-- [ ] **P1 · Output de conexión:** output listo para copiar
-      (`ssh ec2-user@<ip>`) y, opcional, `user_data` que instale Docker y deje
-      un `docker-compose` sirviendo algo (CloudInit documentado).
+- [x] **P1 · `user_data` que instale Docker y deje un compose sirviendo:**
+      script cloud-init en la EC2 (CloudInit documentado en el README del lab).
+      ✅ 2026-12-09 — `user_data/web-docker.sh` instala Docker + plugins
+      pineados (Compose v5.8.1, Buildx v0.39.1) y levanta la web segura de
+      docker-lab en `:80`; HTTP 200 real verificado tras corregir el fallo
+      de Buildx vía consola EC2, y destroy total posterior.
+- [ ] **P1 · Output de conexión SSH:** output listo para copiar
+      (`ssh ec2-user@<ip>`). Pendiente: hoy no hay key pair configurado
+      (`key_name` null), así que el comando aún no sería utilizable.
 - [ ] **P2 · Segundo recurso realista:** S3 para estáticos o RDS pequeña con
       parametrización; explica elección de instance/storage y backup.
 - [ ] **P2 · Pruebas:** `terraform test` (`.tftest.hcl`) de al menos el módulo
@@ -412,6 +418,7 @@ anterior. Ritmo sugerido (adáptalo): ~2 sesiones/semana por bloque.
 | 2026-12-09 | terraform-lab (§3) | Ciclo real completo: `apply` crea la EC2 dev, verificación por AWS CLI, `plan` convergente (No changes) y `destroy` en la misma sesión | EC2 `running` t3.micro con tags correctos → destruida (0 vivas; state remoto vacío, 15 versiones en S3); coste: minutos |
 | 2026-12-09 | terraform-lab (§3) | Red propia implementada como módulo `modules/network` (VPC, subred pública, IGW, SG SSH /32 validado) e integrada con la EC2; verificada por plan sin aplicar | Negativo `0.0.0.0/0` rechazado; plan: 11 to add (10 red + EC2); IP real solo por variable de terminal, nunca en el repo |
 | 2026-12-09 | terraform-lab (§3) | Ciclo completo de la red: apply de los 11 recursos con la IP real del operador (solo en terminal), verificación por CLI y destroy total en la misma sesión | SG: 22 solo /32 (sanitizado), 80/443 públicos; EC2 running en subnet/SG propios → todo destruido (0 vivas, 26 versiones en S3) |
+| 2026-12-09 | terraform-lab (§3) | Web real por `user_data`: Docker + Compose/Buildx pineados en la EC2 levantan la web segura de docker-lab en :80; fallo Buildx diagnosticado por consola y corregido con reemplazo `-replace` | HTTP 200 con el HTML esperado (~1 min de sondeo) → destroy de los 11 recursos (0 vivas, 37 versiones en S3) |
 
 > Consejo: cuando dudes entre "aprender una herramienta nueva" o "documentar/
 > probar lo que ya tienes", elige lo segundo. En Junior DevOps contratan a
