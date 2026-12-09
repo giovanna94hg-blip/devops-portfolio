@@ -1,0 +1,105 @@
+# Terraform Lab — EC2 en AWS con estado remoto en S3
+
+Infraestructura como código que crea una instancia EC2 (Amazon Linux 2023)
+mediante un módulo reutilizable, con el **estado remoto en S3** (cifrado,
+versionado y con lock nativo) y entornos `dev`/`prod` por `tfvars`.
+
+## Arquitectura
+
+```text
+main.tf ──► módulos/server ──► aws_instance (EC2)
+   │              │
+   │              └── data.aws_ami: última Amazon Linux 2023 x86_64
+   │                    (solo si no se pasa ami_id)
+   └── backend "s3" ──► bucket privado ──► estado + lock nativo
+```
+
+- El módulo `modules/server/` recibe nombre, entorno, tipo de instancia, AMI
+  opcional, key pair, subnet y security groups opcionales, y expone outputs
+  útiles (ID, IPs pública/privada, AZ, tipo).
+- `dev.tfvars` usa `t3.micro`; `prod.tfvars` usa `t3.small` (mismo entorno
+  `dev` por nombre de servidor: ver limitación conocida abajo).
+- El provider toma el perfil de AWS por variables al ejecutar
+  (`TF_VAR_aws_profile` / `AWS_PROFILE`), nunca escrito en el código.
+
+## Backend remoto (S3 + lock nativo)
+
+| Ajuste | Valor |
+|---|---|
+| Bucket | `devops-portfolio-tfstate-782788223481` |
+| Región | `us-east-1` (fija: los bloques `backend` no aceptan variables) |
+| Clave | `terraform-lab/terraform.tfstate` |
+| Cifrado | `encrypt = true` (SSE-S3 en el bucket) |
+| Lock | `use_lockfile = true` (lock nativo S3, sin DynamoDB) |
+| Versionado | Activado (recuperación del state + requisito del lock) |
+| Acceso público | Bloqueado a nivel de bucket (4 ajustes en `true`) |
+| Tags | `Project=devops-portfolio`, `Owner=Giovanna`, `ManagedBy=aws-cli-bootstrap` |
+
+El bucket es infraestructura de *bootstrap*: se creó una vez con AWS CLI
+(no con Terraform, porque el state no puede alojarse en un bucket que aún
+no existe) y quedó endurecido con bloqueo público, versionado y cifrado:
+
+```bash
+aws s3api create-bucket --bucket <bucket> --region us-east-1
+aws s3api put-public-access-block --bucket <bucket> \
+  --public-access-block-configuration '{"BlockPublicAcls":true,"IgnorePublicAcls":true,"BlockPublicPolicy":true,"RestrictPublicBuckets":true}'
+aws s3api put-bucket-versioning --bucket <bucket> \
+  --versioning-configuration Status=Enabled
+aws s3api put-bucket-encryption --bucket <bucket> \
+  --server-side-encryption-configuration '{"Rules":[{"ApplyServerSideEncryptionByDefault":{"SSEAlgorithm":"AES256"}}]}'
+```
+
+### Migración desde el estado local (ejecutada el 2026-12-09)
+
+1. Respaldo de los state locales **fuera del repo** (con SHA-256).
+2. `terraform init -migrate-state` → copia todos los workspaces a S3.
+3. Hallazgo al verificar: el state migrado contenía una EC2 creada contra
+   un entorno *mock* local; la API real la rechazó al refrescar
+   (`InvalidInstanceID.Malformed`) y la cuenta no tiene EC2 en
+   `us-east-1`. Se retiró esa instancia ficticia del state remoto con
+   `terraform state rm` (sin tocar AWS).
+4. Resultado: `terraform plan` en verde proponiendo **crear** la EC2 de la
+   configuración (1 to add). **No se aplicó nada** en esta sesión.
+
+Los archivos `terraform.tfstate*` que puedan quedar en local están en
+`.gitignore`: el state contiene IDs e IPs reales y no debe entrar a Git
+(sí se commitea `.terraform.lock.hcl`, que fija la versión del provider).
+
+## Uso diario
+
+```bash
+cd terraform-lab
+export AWS_PROFILE=personal          # tu perfil; el backend no lee variables
+terraform init
+terraform plan  -var-file=dev.tfvars   # o prod.tfvars
+terraform apply -var-file=dev.tfvars   # crea la EC2 (genera coste: ver abajo)
+terraform destroy -var-file=dev.tfvars # SIEMPRE al terminar de practicar
+```
+
+Outputs tras un `apply`: `dev_public_ip`, `dev_instance_id`,
+`dev_availability_zone`, etc. (ver `outputs.tf`).
+
+## Costes estimados (sustancialmente orientativos)
+
+- Bucket de state: céntimos al mes (state de KBs; versionar es casi gratis).
+- EC2 si se aplica: `t3.micro` ≈ $7–8/mes y `t3.small` ≈ $15/mes a precio
+  on-demand en `us-east-1` (pueden aplicar free tier según la cuenta).
+  Confirmar siempre con `terraform plan` + la calculadora de AWS, y
+  **destruir al terminar**.
+
+## Limitación conocida (pendiente en el roadmap)
+
+`main.tf` instancia el módulo con `server_name = "dev"` fijo: con
+`prod.tfvars` cambian el tipo y el entorno, pero el tag `Name` seguirá
+siendo `dev`. Parametrizar nombre por entorno es el siguiente objetivo
+(§3 P0 del roadmap).
+
+## Archivos
+
+| Archivo | Qué es |
+|---|---|
+| `main.tf` | Provider AWS + backend S3 + módulo `dev_server` |
+| `variables.tf` / `outputs.tf` | Variables tipadas y salidas de conexión |
+| `dev.tfvars` / `prod.tfvars` | Valores por entorno (sin secretos) |
+| `modules/server/` | Módulo reutilizable de EC2 (data AMI + instancia) |
+| `.terraform.lock.hcl` | Versiones fijadas del provider AWS (sí va a Git) |

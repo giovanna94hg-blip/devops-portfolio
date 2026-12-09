@@ -188,17 +188,24 @@ outputs útiles (IP pública/privada, AZ, instance ID), ficheros `dev.tfvars`
       `*.tfstate*`, `.terraform/` y `terraform.tfstate.d/`.
       ✅ 2026-12-08 — Verificado con `git check-ignore`: el state local
       (incl. `terraform.tfstate.d/aws-real/`) nunca entró al monorepo.
-- [ ] **P0 · Sacar el state a remoto:** backend en S3 con cifrado +
+- [x] **P0 · Sacar el state a remoto:** backend en S3 con cifrado +
       DynamoDB (o S3 lock nativo) para el lock, y documentar en el README
       el procedimiento de migración de estado local → remoto.
       Este es EL punto que miran primero en IaC.
+      ✅ 2026-12-09 — Bucket bootstrap por CLI (público bloqueado,
+      versionado, SSE-S3) + `backend "s3"` con `use_lockfile = true`;
+      `init -migrate-state` copió el workspace; la EC2 ficticia del state
+      (origen mock local, inexistente en la cuenta) se retiró con
+      `state rm` y el `plan` quedó en verde (1 to add, sin apply).
 - [ ] **P0 · Corregir la inconsistencia dev/prod:** `main.tf` instancia
       `dev_server` con nombre fijo `"dev"` aunque uses `prod.tfvars`
       (cambia tipo y entorno, pero el tag Name seguiría siendo "dev").
       Parametriza nombre/entorno o usa `for_each`/workspaces por entorno.
-- [ ] **P1 · `README.md` del lab:** arquitectura, `init/plan/apply/destroy`,
+- [x] **P1 · `README.md` del lab:** arquitectura, `init/plan/apply/destroy`,
       cómo elegir tfvars por entorno, coste estimado mensual (t3.micro ≈ gratis
       tier) y cómo **destruir** para no pagar.
+      ✅ 2026-12-09 — README creado cubriendo backend/bootstrap, migración,
+      uso diario con perfil, costes orientativos y la limitación conocida.
 - [ ] **P1 · Red mínima propia:** módulo o recursos `aws_vpc` + subred pública
       + security group con SSH solo desde tu IP y 80/443 abiertos — en vez de
       usar la VPC/SG por defecto (hoy `security_group_ids` = null).
@@ -389,6 +396,7 @@ anterior. Ritmo sugerido (adáptalo): ~2 sesiones/semana por bloque.
 | 2026-12-08 | monitoring-lab | Grafana aprovisionado por código (datasources UID fijo + dashboard JSON) | Commit `24fbeb1`; verificado por API de Grafana |
 | 2026-12-09 | monitoring-lab | Alertmanager + receptor webhook; alerta `HighCPUUsage` disparada con carga real y resuelta | Commit `827fa6d`; líneas FIRING/RESOLVED en receptor y en Loki |
 | 2026-12-09 | Raíz (§0/§4/§8) | Roadmap actualizado con `[x]` honestos y su evidencia; secretos/state re-verificados en GitHub e historial | Árbol remoto limpio; `gitleaks` queda pendiente (ver §8) |
+| 2026-12-09 | terraform-lab (§3) | Backend remoto S3 creado por bootstrap CLI (lock nativo, versionado, cifrado); state local migrado; EC2 ficticia de mock retirada del state; plan en verde sin apply | Bucket `devops-portfolio-tfstate-782788223481` (objeto `terraform-lab/terraform.tfstate`); `plan`: 1 to add; coste aplicado: $0 |
 
 > Consejo: cuando dudes entre "aprender una herramienta nueva" o "documentar/
 > probar lo que ya tienes", elige lo segundo. En Junior DevOps contratan a

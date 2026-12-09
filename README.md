@@ -22,7 +22,7 @@ Este repositorio reúne mis laboratorios y proyectos con evidencia real
 |---|---|---|
 | [`kubernetes-project/`](./kubernetes-project/) | Deployment (2 réplicas, probes, resources), ConfigMap/Secret, PVC persistente, Service, Ingress con Traefik, ServiceAccount de mínimo privilegio y scripts de deploy/verify/cleanup en Bash | ✅ Completo y documentado |
 | [`docker-lab/`](./docker-lab/) | Imagen Nginx básica y versión segura (versión pineada, usuario no-root, puerto 8080), bind-mounts y CI que compila la imagen en cada push/PR | ✅ Funcional |
-| [`terraform-lab/`](./terraform-lab/) | Módulo reutilizable que crea una instancia EC2 en AWS (AMI Amazon Linux 2023 buscada por data source), variables tipadas, tfvars por entorno y outputs de conexión | 🟡 State local — backend remoto S3 en curso |
+| [`terraform-lab/`](./terraform-lab/) | Módulo reutilizable que crea una instancia EC2 en AWS (AMI Amazon Linux 2023 buscada por data source), variables tipadas, tfvars por entorno, outputs de conexión y **estado remoto en S3** (versionado, cifrado y lock nativo) | ✅ Backend remoto activo |
 | [`monitoring-lab/`](./monitoring-lab/) | Stack completo con Docker Compose: Prometheus + node-exporter, alerta de CPU probada en directo vía Alertmanager→webhook (con evidencia FIRING/RESOLVED en Loki), logs de contenedores con Grafana Alloy y datasources/dashboards de Grafana aprovisionados por código | ✅ Funcional |
 | [`networking-lab/`](./networking-lab/) | Fundamentos de redes para DevOps: DNS, IP/subnetting, TCP/UDP, NAT, firewalls y troubleshooting | 🟡 En curso |
 
@@ -58,6 +58,7 @@ curl -H "Host: app.local" http://localhost:8081
 
 ```bash
 cd terraform-lab
+export AWS_PROFILE=<tu-perfil>       # el backend/provider no leen tfvars
 terraform init
 terraform plan  -var-file=dev.tfvars   # o prod.tfvars
 terraform apply -var-file=dev.tfvars

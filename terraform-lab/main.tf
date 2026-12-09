@@ -5,6 +5,18 @@ terraform {
       version = ">= 5.0"
     }
   }
+
+  # Estado remoto en S3 con lock nativo (sin DynamoDB).
+  # Los bloques backend no aceptan variables: region fija us-east-1.
+  # El perfil de AWS se elige al ejecutar (AWS_PROFILE), no en el codigo.
+  # Bucket creado por bootstrap con AWS CLI (ver README.md del lab).
+  backend "s3" {
+    bucket       = "devops-portfolio-tfstate-782788223481"
+    key          = "terraform-lab/terraform.tfstate"
+    region       = "us-east-1"
+    encrypt      = true
+    use_lockfile = true
+  }
 }
 
 provider "aws" {
