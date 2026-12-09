@@ -64,6 +64,7 @@ curl -s http://localhost:9090/-/healthy        # Prometheus
 curl -s http://localhost:3000/api/health       # Grafana
 curl -s http://localhost:3100/ready            # Loki (tarda unos segundos)
 curl -s -G http://localhost:9090/api/v1/query --data-urlencode 'query=up'
+docker compose exec prometheus promtool check config /etc/prometheus/prometheus.yml
 ```
 
 Consultas de ejemplo:

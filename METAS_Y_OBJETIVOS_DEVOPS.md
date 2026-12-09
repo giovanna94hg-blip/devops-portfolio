@@ -28,6 +28,11 @@
 Linux/Bash como laboratorio propio, Ansible/configuración, segundo proyecto en
 nube (red, permisos, coste), y un proyecto integrador final.
 
+> **Actualización 2026-12-09:** el portafolio ya es un **monorepo publicado**
+> (https://github.com/giovanna94hg-blip/devops-portfolio). La tabla de arriba es
+> la foto del día de creación; el estado vivo es el de los `[x]` con fecha y el
+> registro de la §9.
+
 ---
 
 ## 0. Raíz del portafolio — higiene y presentación (P0, hazlo primero)
@@ -35,25 +40,40 @@ nube (red, permisos, coste), y un proyecto integrador final.
 **Meta:** que un reclutador entienda el portafolio en <2 minutos y que no haya
 nada comprometedor publicado.
 
-- [ ] **P0 · Decidir la estrategia de repos:** un único repo/monorepo
+- [x] **P0 · Decidir la estrategia de repos:** un único repo/monorepo
       `devops-portfolio` con las 5 carpetas, o un repo por proyecto enlazado
       desde un README raíz. Hoy hay `.git` dentro de `docker-lab/` y
       `kubernetes-project/` y archivos sueltos (`../`) fuera del proyecto:
       eso confunde. Recomendado: **monorepo + README raíz**.
-- [ ] **P0 · `.gitignore` global** antes de cualquier `push`:
+      ✅ 2026-12-08 — Monorepo creado y publicado (commit `dda0eaa`); los
+      `.git` internos se respaldaron fuera del repo antes de fusionar.
+- [x] **P0 · `.gitignore` global** antes de cualquier `push`:
       `terraform.tfstate*`, `.terraform/`, `secret.yaml`, `.DS_Store`,
       `.env`, `*.tfstate.d/`. Hoy `terraform-lab/` contiene `terraform.tfstate`,
       `terraform.tfstate.backup` y `terraform.tfstate.d/aws-real/` en disco:
       **nunca deben subir a GitHub** (contienen IDs/IPs reales de AWS).
-- [ ] **P0 · Rotar/revisar credenciales:** si algún state o `secret.yaml` llegó
+      ✅ 2026-12-08 — `.gitignore` raíz + uno por laboratorio, verificados
+      con `git check-ignore` (state/`secret.yaml` fuera; lockfile y
+      `secret.example.yaml` dentro).
+- [x] **P0 · Rotar/revisar credenciales:** si algún state o `secret.yaml` llegó
       a un remoto, cambiar esas credenciales de AWS/Kubernetes.
-- [ ] **P1 · README raíz del portafolio:** quién eres, foto del stack, tabla de
+      ✅ 2026-12-08 — No aplicó: verificado que ningún `secret.yaml` ni
+      `*.tfstate` llegó jamás a un remoto (listado de archivos por repo +
+      árbol remoto en GitHub). Sin rotación necesaria.
+- [x] **P1 · README raíz del portafolio:** quién eres, foto del stack, tabla de
       proyectos con enlace, cómo ejecutar cada uno en 1 línea, y "skills" en
       viñetas (Docker, Kubernetes, Terraform, Prometheus, Linux, CI/CD).
       **Evidencia:** el README es lo primero que lee un reclutador.
-- [ ] **P1 · LICENSE + badges** (build passing, tecnologías) en el README raíz.
+      ✅ 2026-12-08 — `README.md` raíz publicado en el monorepo.
+- [x] **P1 · Badges** (build passing, tecnologías) en el README raíz.
+      ✅ 2026-12-08 — 8 badges de stack en el README raíz.
+- [ ] **P1 · LICENSE** en el README raíz (decidir MIT/Apache-2.0 al publicar
+      definitivamente).
 - [ ] **P1 · Un comando de arranque por proyecto** documentado y probado
       por otra persona (o por ti desde cero en otra carpeta).
+      *Parcial:* quickstarts documentados y ejecutados en esta máquina
+      (Docker en CI, Kubernetes y monitoring validados); falta la prueba
+      desde clon limpio de otra persona.
 
 ---
 
@@ -113,10 +133,12 @@ persistencia probada, Service ClusterIP, Ingress con Traefik y host
 confirmación explícita), `secret.example.yaml` fuera de Git.
 
 ### Objetivos
-- [ ] **P0 · Limpiar el desorden:** `deployment-backup.yaml` y
+- [x] **P0 · Limpiar el desorden:** `deployment-backup.yaml` y
       `service-backup.yaml` en la raíz confunden. Bórralos o muévelos a una
       carpeta `archive/` explicando por qué existen. Un portafolio limpio
       tiene un único manifiesto por recurso.
+      ✅ 2026-12-08 — Ambos `*-backup.yaml` borrados; en el monorepo queda
+      un único `deployment.yaml` y `service.yaml`.
 - [ ] **P0 · README: sección de troubleshooting real** — pega 2-3 incidentes
       que te pasaron (CrashLoopBackOff, ImagePullBackOff, PVC Pending…) con
       el comando que usaste (`describe`, `logs`, `events`) y la solución.
@@ -162,10 +184,14 @@ outputs útiles (IP pública/privada, AZ, instance ID), ficheros `dev.tfvars`
 (t3.micro) y `prod.tfvars` (t3.small).
 
 ### Objetivos
-- [ ] **P0 · Sacar el state de Git y a remoto:** backend en S3 con cifrado +
-      DynamoDB (o S3 lock nativo) para el lock, `.gitignore` en el lab,
-      y documentar en el README el procedimiento de migración de estado local
-      → remoto. Este es EL punto que miran primero en IaC.
+- [x] **P0 · State fuera de Git (en local):** `.gitignore` en el lab para
+      `*.tfstate*`, `.terraform/` y `terraform.tfstate.d/`.
+      ✅ 2026-12-08 — Verificado con `git check-ignore`: el state local
+      (incl. `terraform.tfstate.d/aws-real/`) nunca entró al monorepo.
+- [ ] **P0 · Sacar el state a remoto:** backend en S3 con cifrado +
+      DynamoDB (o S3 lock nativo) para el lock, y documentar en el README
+      el procedimiento de migración de estado local → remoto.
+      Este es EL punto que miran primero en IaC.
 - [ ] **P0 · Corregir la inconsistencia dev/prod:** `main.tf` instancia
       `dev_server` con nombre fijo `"dev"` aunque uses `prod.tfvars`
       (cambia tipo y entorno, pero el tag Name seguiría siendo "dev").
@@ -208,20 +234,33 @@ una regla de alerta de CPU alta (`alert-rules.yml`), y recogida de logs de
 contenedores con Grafana Alloy → Loki (`alloy/config.alloy`).
 
 ### Objetivos
-- [ ] **P0 · `docker-compose.yml` del stack completo:** Prometheus,
+- [x] **P0 · `docker-compose.yml` del stack completo:** Prometheus,
       node-exporter, Grafana, Loki, Alloy — con volúmenes persistentes y
       red interna. Hoy los ficheros existen pero **nada los ejecuta junto**:
       un reclutador no puede reproducirlo. Este es el entregable nº1 del lab.
-- [ ] **P0 · `README.md`:** arquitectura (quién scrapea a quién, puertos),
+      ✅ 2026-12-08 — Stack de 5 servicios levantado y verificado (targets
+      `UP`, endpoints sanos, logs en Loki; commit `b20c074`). Ampliado el
+      2026-12-09 a 7 servicios con Alertmanager + receptor webhook.
+- [x] **P0 · `README.md`:** arquitectura (quién scrapea a quién, puertos),
       cómo abrir Grafana/Prometheus, y los 3-4 comandos para verificar
       (`/targets` en estado UP, `promtool check rules`).
-- [ ] **P1 · Grafana aprovisionado** (datasources Prometheus+Loki por código,
+      ✅ 2026-12-08 — README del lab con arquitectura, URLs, verificación
+      (`curl` a endpoints + `promtool check config`) y troubleshooting.
+- [x] **P1 · Grafana aprovisionado** (datasources Prometheus+Loki por código,
       no a mano) + **1 dashboard importado/exportado como JSON en el repo**
-      (Node Exporter Full o uno propio de tus contenedores). Captura en README.
-- [ ] **P1 · Alertmanager:** recibe la alerta de CPU, avísa por un canal
+      (Node Exporter Full o uno propio de tus contenedores).
+      ✅ 2026-12-08 — Datasources con UID fijo y dashboard propio de 5
+      paneles versionado; verificado por API (commit `24fbeb1`).
+- [ ] **P1 · Captura del dashboard en el README** (la evidencia por API
+      existe; la captura visual sigue pendiente).
+- [x] **P1 · Alertmanager:** recibe la alerta de CPU, avísa por un canal
       reproducible (receptor webhook/discord/email de lab) y documenta la
       alerta disparada **provocándola** (contenedor con carga) con captura.
       Una alerta que nunca se ha visto disparar no cuenta.
+      ✅ 2026-12-09 — Alerta real con `stress-ng` (8 cores, 180s):
+      `inactive → pending → firing → resolved`, con líneas FIRING/RESOLVED
+      en el receptor webhook **y en Loki** (commit `827fa6d`; evidencia
+      textual en el README del lab en lugar de captura).
 - [ ] **P1 · Más reglas útiles:** disco >85%, memoria >90%, target caído
       (`up == 0`) con `for:` y severidades; validadas con `promtool test rules`.
 - [ ] **P1 · 5 consultas PromQL documentadas** en el README con su resultado:
@@ -322,8 +361,12 @@ anterior. Ritmo sugerido (adáptalo): ~2 sesiones/semana por bloque.
 
 ## 8. Checklist final antes de buscar trabajo
 
-- [ ] Ningún secreto, `.tfstate` ni `.DS_Store` en Git (revisado con
+- [x] Ningún secreto, `.tfstate` ni `.DS_Store` en Git (revisado con
       `git log --all --full-history -- "**secret*"` y `gitleaks`/`trufflehog`).
+      ✅ 2026-12-09 — Árbol remoto en GitHub y todo el historial limpios
+      (ningún commit contuvo jamás `secret.yaml` ni `*.tfstate`).
+- [ ] Escaneo con `gitleaks`/`trufflehog` sobre todo el historial
+      (pendiente; la revisión manual por paths ya se hizo).
 - [ ] Cada carpeta tiene README ejecutable por un tercero.
 - [ ] CI verde en todos los repos/proyectos que declares.
 - [ ] Cada proyecto tiene capturas o salidas reales (no solo código).
@@ -338,7 +381,14 @@ anterior. Ritmo sugerido (adáptalo): ~2 sesiones/semana por bloque.
 
 | Fecha | Carpeta | Objetivo completado | Evidencia (enlace/captura) |
 |---|---|---|---|
-| | | | |
+| 2026-12-08 | Raíz (§0) | `.gitignore` global + por carpeta; README raíz con badges; estrategia de repos resuelta | Monorepo público publicado (`dda0eaa`); `check-ignore` verificado |
+| 2026-12-08 | networking-lab | Vuelta a la rama principal `master` antes de fusionar (sin commits sueltos de práctica) | Rama `feature/*` intacta en el respaldo pre-monorepo |
+| 2026-12-08 | kubernetes-project | Borrados `deployment-backup.yaml` y `service-backup.yaml` | Árbol del monorepo: un manifiesto por recurso |
+| 2026-12-08 | Raíz (CI) | Workflow de Docker movido a `.github/workflows/docker-ci.yml` (raíz) adaptado al monorepo | Commit `0cd3404`; run de Actions en verde (11s) |
+| 2026-12-08 | monitoring-lab | `docker-compose.yml` del stack (Prometheus, node-exporter, Grafana, Loki, Alloy) + README del lab | Commit `b20c074`; verificación: targets UP, endpoints 200, logs en Loki |
+| 2026-12-08 | monitoring-lab | Grafana aprovisionado por código (datasources UID fijo + dashboard JSON) | Commit `24fbeb1`; verificado por API de Grafana |
+| 2026-12-09 | monitoring-lab | Alertmanager + receptor webhook; alerta `HighCPUUsage` disparada con carga real y resuelta | Commit `827fa6d`; líneas FIRING/RESOLVED en receptor y en Loki |
+| 2026-12-09 | Raíz (§0/§4/§8) | Roadmap actualizado con `[x]` honestos y su evidencia; secretos/state re-verificados en GitHub e historial | Árbol remoto limpio; `gitleaks` queda pendiente (ver §8) |
 
 > Consejo: cuando dudes entre "aprender una herramienta nueva" o "documentar/
 > probar lo que ya tienes", elige lo segundo. En Junior DevOps contratan a
