@@ -10,6 +10,12 @@ variable "aws_profile" {
   default     = null
 }
 
+variable "server_name" {
+  description = "Nombre del servidor (tag Name). Si es null se usa el entorno (environment)."
+  type        = string
+  default     = null
+}
+
 variable "instance_type" {
   description = "Tipo de instancia EC2"
   type        = string

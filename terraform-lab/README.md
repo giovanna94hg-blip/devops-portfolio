@@ -17,8 +17,9 @@ main.tf ──► módulos/server ──► aws_instance (EC2)
 - El módulo `modules/server/` recibe nombre, entorno, tipo de instancia, AMI
   opcional, key pair, subnet y security groups opcionales, y expone outputs
   útiles (ID, IPs pública/privada, AZ, tipo).
-- `dev.tfvars` usa `t3.micro`; `prod.tfvars` usa `t3.small` (mismo entorno
-  `dev` por nombre de servidor: ver limitación conocida abajo).
+- `dev.tfvars` usa `t3.micro` con `server_name = "dev"`;
+  `prod.tfvars` usa `t3.small` con `server_name = "prod"` (ver *Corrección
+  dev/prod* abajo).
 - El provider toma el perfil de AWS por variables al ejecutar
   (`TF_VAR_aws_profile` / `AWS_PROFILE`), nunca escrito en el código.
 
@@ -87,12 +88,29 @@ Outputs tras un `apply`: `dev_public_ip`, `dev_instance_id`,
   Confirmar siempre con `terraform plan` + la calculadora de AWS, y
   **destruir al terminar**.
 
-## Limitación conocida (pendiente en el roadmap)
+## Corrección dev/prod (2026-12-09)
 
-`main.tf` instancia el módulo con `server_name = "dev"` fijo: con
-`prod.tfvars` cambian el tipo y el entorno, pero el tag `Name` seguirá
-siendo `dev`. Parametrizar nombre por entorno es el siguiente objetivo
-(§3 P0 del roadmap).
+Antes, `main.tf` pasaba `server_name = "dev"` fijo: con `prod.tfvars`
+cambiaban el tipo y el entorno, pero el tag `Name` seguía siendo `dev`.
+Ahora el nombre es una variable con fallback:
+
+```hcl
+# variables.tf
+variable "server_name" {
+  type    = string
+  default = null # si es null se usa environment
+}
+
+# main.tf
+server_name = coalesce(var.server_name, var.environment)
+```
+
+Verificado con tres planes (sin apply): `dev.tfvars` → `Name = "dev"`,
+`t3.micro`; `prod.tfvars` → `Name = "prod"`, `Environment = "production"`,
+`t3.small`; solo `-var=environment=production` → `Name = "production"`
+(fallback). El bloque del módulo se sigue llamando `dev_server` a propósito:
+es un nombre interno de Terraform (renombrarlo exigiría un bloque `moved`
+en el state) y no es visible en AWS.
 
 ## Archivos
 

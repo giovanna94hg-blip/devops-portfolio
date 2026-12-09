@@ -24,11 +24,12 @@ provider "aws" {
   profile = var.aws_profile
 }
 
-# Instancia de desarrollo: t3.micro llamada "dev" (con dev.tfvars o con los defaults).
+# Instancia EC2: el tag Name sale de server_name (tfvars) o, si es null,
+# del entorno. El nombre del bloque (dev_server) es interno y no se ve en AWS.
 module "dev_server" {
   source = "./modules/server"
 
-  server_name            = "dev"
+  server_name            = coalesce(var.server_name, var.environment)
   environment            = var.environment
   instance_type          = var.instance_type
   ami_id                 = var.ami_id
