@@ -24,6 +24,35 @@ services:
     depends_on:
       - node-exporter
 
+  alertmanager:
+    labels:
+      - "logging=true"
+    image: prom/alertmanager:v0.28.1
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:9093:9093"
+    volumes:
+      - ./alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - alertmanager-data:/alertmanager
+    command:
+      - --config.file=/etc/alertmanager/alertmanager.yml
+      - --storage.path=/alertmanager
+    depends_on:
+      - alert-receiver
+
+  alert-receiver:
+    labels:
+      - "logging=true"
+    build: ./alert-receiver
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5001:8080"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
   node-exporter:
     labels:
       - "logging=true"
@@ -96,6 +125,7 @@ volumes:
   grafana-data:
   loki-data:
   alloy-data:
+  alertmanager-data:
 
 networks:
   default:

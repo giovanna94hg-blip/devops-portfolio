@@ -23,7 +23,7 @@ Este repositorio reúne mis laboratorios y proyectos con evidencia real
 | [`kubernetes-project/`](./kubernetes-project/) | Deployment (2 réplicas, probes, resources), ConfigMap/Secret, PVC persistente, Service, Ingress con Traefik, ServiceAccount de mínimo privilegio y scripts de deploy/verify/cleanup en Bash | ✅ Completo y documentado |
 | [`docker-lab/`](./docker-lab/) | Imagen Nginx básica y versión segura (versión pineada, usuario no-root, puerto 8080), bind-mounts y CI que compila la imagen en cada push/PR | ✅ Funcional |
 | [`terraform-lab/`](./terraform-lab/) | Módulo reutilizable que crea una instancia EC2 en AWS (AMI Amazon Linux 2023 buscada por data source), variables tipadas, tfvars por entorno y outputs de conexión | 🟡 State local — backend remoto S3 en curso |
-| [`monitoring-lab/`](./monitoring-lab/) | Stack completo con Docker Compose: Prometheus + node-exporter, regla de alerta de CPU, logs de contenedores con Grafana Alloy → Loki, y datasources/dashboards de Grafana aprovisionados por código | ✅ Funcional |
+| [`monitoring-lab/`](./monitoring-lab/) | Stack completo con Docker Compose: Prometheus + node-exporter, alerta de CPU probada en directo vía Alertmanager→webhook (con evidencia FIRING/RESOLVED en Loki), logs de contenedores con Grafana Alloy y datasources/dashboards de Grafana aprovisionados por código | ✅ Funcional |
 | [`networking-lab/`](./networking-lab/) | Fundamentos de redes para DevOps: DNS, IP/subnetting, TCP/UDP, NAT, firewalls y troubleshooting | 🟡 En curso |
 
 📋 **Roadmap completo con metas y objetivos por carpeta:**
@@ -72,6 +72,7 @@ docker compose up -d
 docker compose ps
 # Grafana:    http://localhost:3000  (admin/admin en laboratorio)
 # Prometheus: http://localhost:9090  (Status → Targets: ambos UP)
+# Alertmanager: http://localhost:9093
 docker compose down   # conserva los datos; `down -v` los borra
 ```
 

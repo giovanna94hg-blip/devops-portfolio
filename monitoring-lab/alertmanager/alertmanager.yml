@@ -1,0 +1,15 @@
+# Alertmanager — laboratorio
+# Recibe las alertas de Prometheus y las envia al webhook local
+# (alert-receiver), que las deja registradas en sus logs y en Loki.
+route:
+  receiver: webhook-log
+  group_by: ["alertname"]
+  group_wait: 5s       # espera tras la primera alerta antes de notificar
+  group_interval: 10s  # intervalo entre notificaciones del mismo grupo
+  repeat_interval: 1h  # re-notificar cada hora si sigue disparada
+
+receivers:
+  - name: webhook-log
+    webhook_configs:
+      - url: http://alert-receiver:8080/alert
+        send_resolved: true
