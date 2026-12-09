@@ -24,6 +24,14 @@ provider "aws" {
   profile = var.aws_profile
 }
 
+# Red propia: VPC + subred publica + SG (SSH solo desde tu IP /32).
+module "network" {
+  source = "./modules/network"
+
+  environment      = var.environment
+  ssh_allowed_cidr = var.ssh_allowed_cidr
+}
+
 # Instancia EC2: el tag Name sale de server_name (tfvars) o, si es null,
 # del entorno. El nombre del bloque (dev_server) es interno y no se ve en AWS.
 module "dev_server" {
@@ -34,7 +42,7 @@ module "dev_server" {
   instance_type          = var.instance_type
   ami_id                 = var.ami_id
   key_name               = var.key_name
-  subnet_id              = var.subnet_id
-  vpc_security_group_ids = var.vpc_security_group_ids
+  subnet_id              = module.network.public_subnet_id
+  vpc_security_group_ids = [module.network.security_group_id]
   enable_monitoring      = var.enable_monitoring
 }

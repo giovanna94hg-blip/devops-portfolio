@@ -42,3 +42,18 @@ output "dev_availability_zone" {
   description = "Zona de disponibilidad de la instancia 'dev'"
   value       = module.dev_server.availability_zone
 }
+
+output "network_vpc_id" {
+  description = "ID de la VPC propia"
+  value       = module.network.vpc_id
+}
+
+output "network_public_subnet_id" {
+  description = "ID de la subred pública propia"
+  value       = module.network.public_subnet_id
+}
+
+output "network_security_group_id" {
+  description = "ID del security group de la EC2"
+  value       = module.network.security_group_id
+}

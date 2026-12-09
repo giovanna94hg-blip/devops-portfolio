@@ -10,6 +10,16 @@ variable "aws_profile" {
   default     = null
 }
 
+variable "ssh_allowed_cidr" {
+  description = "Tu IP publica como /32 para SSH. Sin default: pasala al ejecutar (TF_VAR_ssh_allowed_cidr), nunca la escribas en un tfvars del repo."
+  type        = string
+
+  validation {
+    condition     = can(cidrnetmask(var.ssh_allowed_cidr)) && endswith(var.ssh_allowed_cidr, "/32")
+    error_message = "ssh_allowed_cidr debe ser un CIDR /32 valido (una sola IP, la tuya)."
+  }
+}
+
 variable "server_name" {
   description = "Nombre del servidor (tag Name). Si es null se usa el entorno (environment)."
   type        = string
@@ -46,14 +56,5 @@ variable "key_name" {
   default     = null
 }
 
-variable "subnet_id" {
-  description = "Subnet ID (si es null se usa la de la VPC por defecto)"
-  type        = string
-  default     = null
-}
-
-variable "vpc_security_group_ids" {
-  description = "Security groups a asociar (si está vacío se usa el de la VPC por defecto)"
-  type        = list(string)
-  default     = []
-}
+# La subred y el security group ya no son variables: los aporta
+# modules/network (subnet_id / vpc_security_group_ids del modulo server).

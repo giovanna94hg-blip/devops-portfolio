@@ -7,13 +7,21 @@ versionado y con lock nativo) y entornos `dev`/`prod` por `tfvars`.
 ## Arquitectura
 
 ```text
-main.tf ──► módulos/server ──► aws_instance (EC2)
+main.tf ──► módulos/network ──► VPC + subred pública + SG ──► EC2
+   │            (SSH solo desde tu IP /32; HTTP/HTTPS públicos)
+   │
+   ├──► módulos/server ──► aws_instance (EC2)
    │              │
    │              └── data.aws_ami: última Amazon Linux 2023 x86_64
    │                    (solo si no se pasa ami_id)
    └── backend "s3" ──► bucket privado ──► estado + lock nativo
 ```
 
+- El módulo `modules/network/` crea la VPC `10.0.0.0/16`, una subred
+  pública `10.0.1.0/24` con IP pública automática, Internet Gateway, ruta
+  por defecto y el security group de la EC2 (SSH solo desde tu IP `/32`,
+  HTTP/HTTPS públicos, egreso libre). Sin aplicar todavía: verificado por
+  plan (11 recursos a crear: 10 de red + la EC2).
 - El módulo `modules/server/` recibe nombre, entorno, tipo de instancia, AMI
   opcional, key pair, subnet y security groups opcionales, y expone outputs
   útiles (ID, IPs pública/privada, AZ, tipo).
@@ -78,6 +86,7 @@ Los archivos `terraform.tfstate*` que puedan quedar en local están en
 ```bash
 cd terraform-lab
 export AWS_PROFILE=personal          # tu perfil; el backend no lee variables
+export TF_VAR_ssh_allowed_cidr="$(curl -s https://checkip.amazonaws.com)/32"
 terraform init
 terraform plan  -var-file=dev.tfvars   # o prod.tfvars
 terraform apply -var-file=dev.tfvars   # crea la EC2 (genera coste: ver abajo)
@@ -127,4 +136,5 @@ en el state) y no es visible en AWS.
 | `variables.tf` / `outputs.tf` | Variables tipadas y salidas de conexión |
 | `dev.tfvars` / `prod.tfvars` | Valores por entorno (sin secretos) |
 | `modules/server/` | Módulo reutilizable de EC2 (data AMI + instancia) |
+| `modules/network/` | Módulo de red: VPC, subred pública, IGW, rutas y SG con SSH /32 |
 | `.terraform.lock.hcl` | Versiones fijadas del provider AWS (sí va a Git) |
