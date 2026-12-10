@@ -354,9 +354,13 @@ Un README con la lista de temas y un `dns.md` **vacío**. Es decir: enunciado,
 nada practicado todavía. Parte de cero aquí.
 
 ### Objetivos
-- [ ] **P0 · Redactar `dns.md` de verdad:** qué es un registro A/AAAA/CNAME/MX/TXT,
+- [x] **P0 · Redactar `dns.md` de verdad:** qué es un registro A/AAAA/CNAME/MX/TXT,
       cómo resolver (`dig`, `nslookup`, `host`), TTL y caché, y cómo apuntas
       `app.local` a tu máquina (`/etc/hosts`) para el lab de Kubernetes.
+      ✅ 2026-12-10 — Guía escrita con salidas reales de esta Mac: registros
+      verificados, trampa `dig` (ignora `/etc/hosts` → NXDOMAIN) vs
+      resolvedor del sistema, y `app.local → 127.0.0.1` funcionando
+      (`dscacheutil` + `ping`) conectado con el flujo del Ingress.
 - [ ] **P1 · IP y subnetting con ejercicios resueltos:** calcula redes/broadcast/
       rango útil de 3 subredes a mano y muestra las herramientas
       (`ip addr`, `ipcalc`). Documento corto por tema en la carpeta.
@@ -464,6 +468,7 @@ anterior. Ritmo sugerido (adáptalo): ~2 sesiones/semana por bloque.
 | 2026-12-10 | terraform-lab (§3) | CI de Terraform activa: usuario IAM `github-terraform-ci` con política mínima (plan solo-lectura + lock S3 acotado) y workflow `fmt/validate/plan`; secretos cargados por la operadora desde su terminal (key rotada tras exposición del ID, sin material en el chat) | Runs verdes: `fmt-and-validate` 21s + `plan` 16s (48457899275); `apply` jamás en CI |
 | 2026-12-10 | terraform-lab (§3) | Tests nativos `terraform test` con `mock_provider` para server y network (6 runs); job `tests` con matriz en CI sin credenciales; fix del `coalesce` frágil en network | 6/6 en verde en local; plan real sin regresión (12 to add) |
 | 2026-12-10 | docker-lab (§1) | Cierre del lab: `.dockerignore` + pineos `1.27.5`, HEALTHCHECK (wget instalado; la imagen no lo trae), compose `healthy`, bind-mount verificado, multi-stage Go→scratch ~7 MB, Trivy versionado, publicación GHCR por CI (`sha-<commit>`) | `docker compose ps` healthy + curl OK; tamaños 281 MB → 6,97 MB; `user_data` prefiere GHCR con fallback (apply pendiente) |
+| 2026-12-10 | networking-lab (§5) | Guía DNS completa (`dns.md`): registros verificados, TTL/caché, trampa dig-vs-`/etc/hosts`, y `app.local` resuelto de verdad en esta máquina conectado con el Ingress | `dscacheutil`+`ping` → 127.0.0.1 ✅; `dig` → NXDOMAIN explicado (no consulta `/etc/hosts`) |
 
 > Consejo: cuando dudes entre "aprender una herramienta nueva" o "documentar/
 > probar lo que ya tienes", elige lo segundo. En Junior DevOps contratan a

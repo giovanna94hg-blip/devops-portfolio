@@ -8,7 +8,7 @@ This repository documents my journey learning networking fundamentals as part of
 
 - IP addressing
 - TCP and UDP
-- DNS
+- DNS — ver [`dns.md`](./dns.md) (registros, `dig`/`dscacheutil`, TTL/caché y `app.local` verificado en esta máquina)
 - DHCP
 - Subnetting
 - NAT
