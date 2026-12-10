@@ -1,0 +1,15 @@
+# Contexto de build minimo: solo lo que copian los Dockerfile.
+.git
+.github
+**/.git
+**/.gitignore
+*.md
+.DS_Store
+**/.DS_Store
+docker-compose*.yml
+docker-compose*.yaml
+.env
+.env.*
+!/.env.example
+*.log
+*.tar

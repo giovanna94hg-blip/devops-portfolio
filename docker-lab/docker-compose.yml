@@ -1,0 +1,31 @@
+# Web segura en local: imagen de Dockerfile.secure (nginx no-root, :8080).
+#   docker compose up -d --build
+#   curl http://localhost:8080/
+#   docker compose down
+#
+# Volumen con nombre vs bind-mount:
+# - El volumen `web-data` persiste datos del contenedor entre recreaciones
+#   (vive en el volumen de Docker; se borra con `down -v`).
+# - Un bind-mount (./site:/usr/share/nginx/html:ro) refleja archivos del
+#   host en vivo: ideal para desarrollo, acoplado a la ruta del host.
+#   Descomenta el servicio `web-dev` abajo para probarlo.
+
+services:
+  web:
+    build:
+      dockerfile: Dockerfile.secure
+    image: devops-lab-web:local
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - web-data:/usr/share/nginx/html
+    restart: unless-stopped
+
+  # web-dev:
+  #   image: devops-lab-web:local
+  #   ports: ["127.0.0.1:8081:8080"]
+  #   volumes:
+  #     - ./site:/usr/share/nginx/html:ro
+
+volumes:
+  web-data:

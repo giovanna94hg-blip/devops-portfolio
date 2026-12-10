@@ -1,0 +1,18 @@
+# Ejemplo multi-stage: compila un binario Go minimo y lo copia a una
+# imagen final scratch (sin distribucion ni herramientas de build).
+#   docker build -f multistage/Dockerfile.multistage -t devops-lab-multistage:local .
+#   docker run --rm -p 8080:8080 devops-lab-multistage:local
+# Compara el tamaño con `docker images`:
+#   devops-lab-multistage:local  (final, scratch + binario)
+#   devops-lab-multistage:builder (intermedia, golang)
+
+FROM golang:1.23-alpine AS builder
+WORKDIR /src
+COPY multistage/main.go .
+RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /hello main.go
+
+FROM scratch
+COPY --from=builder /hello /hello
+USER 65534:65534
+EXPOSE 8080
+ENTRYPOINT ["/hello"]

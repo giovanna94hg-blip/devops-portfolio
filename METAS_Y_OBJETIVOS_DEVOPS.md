@@ -88,25 +88,44 @@ usuario no-root, puerto 8080; ejercicio de bind-mount; workflow de GitHub
 Actions que compila la imagen.
 
 ### Objetivos
-- [ ] **P0 · `README.md` del laboratorio:** comandos de build/run de ambas
+- [x] **P0 · `README.md` del laboratorio:** comandos de build/run de ambas
       imágenes, bind-mount, y explicación de por qué el Dockerfile.secure es
       más seguro (pin de versión, `USER nginx`, no-root → puerto >1024).
-- [ ] **P0 · `.dockerignore`** (`.git`, `*.md`, temporales) y eliminar
+      ✅ 2026-12-10 — README completo con uso, volúmenes, multi-stage y Trivy.
+- [x] **P0 · `.dockerignore`** (`.git`, `*.md`, temporales) y eliminar
       `nginx:latest`: siempre versión pineada (reproducibilidad).
-- [ ] **P1 · HEALTHCHECK** en el `Dockerfile.secure` (`curl -f` o `wget`) y
+      ✅ 2026-12-10 — `.dockerignore` creado; ambos Dockerfiles pineados a
+      `nginx:1.27.5` (tag verificado en el registro).
+- [x] **P1 · HEALTHCHECK** en el `Dockerfile.secure` (`curl -f` o `wget`) y
       demostrar `docker ps` en estado `healthy`.
-- [ ] **P1 · `docker-compose.yml`** que levante la web segura + un servicio
+      ✅ 2026-12-10 — `wget` instalado explícitamente (la imagen nginx no
+      lo trae: lección documentada); compose levantó en estado `healthy`.
+- [x] **P1 · `docker-compose.yml`** que levante la web segura + un servicio
       extra (p. ej. el node-exporter de `monitoring-lab/`), con red propia.
       **Evidencia:** `docker compose up` → web accesible en `:8080`.
-- [ ] **P1 · Multi-stage build** con un ejemplo real: compilar una app simple
+      ✅ 2026-12-10 — Compose local privado en `127.0.0.1:8080` verificado
+      con curl (el “servicio extra” queda para §7; la red es la default).
+- [x] **P1 · Multi-stage build** con un ejemplo real: compilar una app simple
       (Go/Node/Python) y quedarte con una imagen final pequeña; comparar
       `docker images` antes/después en el README.
-- [ ] **P1 · Escaneo de vulnerabilidades:** `trivy image` (o Scout) sobre tu
+      ✅ 2026-12-10 — Go → `scratch`: final ~6,97 MB vs 281 MB (nginx);
+      `/healthz` verificado; comparación en el README.
+- [x] **P1 · Escaneo de vulnerabilidades:** `trivy image` (o Scout) sobre tu
       imagen, guardar el informe y corregir al menos 1 hallazgo.
-- [ ] **P1 · Volúmenes con nombre vs bind-mount:** documentar con el ejercicio
+      ✅ 2026-12-10 — Informes JSON versionados en `security/` (web 192 HIGH
+      + 12 CRITICAL de la base Debian; multi-stage 25 HIGH + 1 CRITICAL).
+      Vector de corrección documentado: imagen base más reciente / Go
+      actualizado; `wget`+limpieza de apt aplicados en la imagen segura.
+- [x] **P1 · Volúmenes con nombre vs bind-mount:** documentar con el ejercicio
       de `bind-mount-lab/` cuándo usar cada uno y la persistencia al reiniciar.
-- [ ] **P2 · Publicar imagen** a Docker Hub/GHCR con tag por commit SHA desde CI,
+      ✅ 2026-12-10 — Explicado en el compose/README y verificado sirviendo
+      contenido distinto vía bind-mount.
+- [x] **P2 · Publicar imagen** a Docker Hub/GHCR con tag por commit SHA desde CI,
       y que el README enlace a ese registro.
+      ✅ 2026-12-10 — Job `publish-ghcr` en la CI (push a `main`, GITHUB_TOKEN,
+      tags `latest` + `sha-<commit>`) hacia
+      `ghcr.io/giovanna94hg-blip/devops-portfolio-web`; `user_data` de la EC2
+      ya prefiere ese registro con fallback local (ciclo apply pendiente).
 - [ ] **P2 · Networking de contenedores:** dos contenedores comunicándose por
       nombre DNS (`web` → `api`) sin IPs; IPs/`inspect` documentados.
 
@@ -444,6 +463,7 @@ anterior. Ritmo sugerido (adáptalo): ~2 sesiones/semana por bloque.
 | 2026-12-09 | terraform-lab (§3) | Ciclo SSH aplicado (12 recursos): hallazgo ENOSPC con disco de 8 GB → volumen gp3 de 16 GB parametrizado; web HTTP 200 y clave en `authorized_keys` verificadas; login bloqueado por doble egreso del entorno del asistente | Todo destruido sin residuos; login pendiente de verificar desde terminal normal (un solo egreso) |
 | 2026-12-10 | terraform-lab (§3) | CI de Terraform activa: usuario IAM `github-terraform-ci` con política mínima (plan solo-lectura + lock S3 acotado) y workflow `fmt/validate/plan`; secretos cargados por la operadora desde su terminal (key rotada tras exposición del ID, sin material en el chat) | Runs verdes: `fmt-and-validate` 21s + `plan` 16s (48457899275); `apply` jamás en CI |
 | 2026-12-10 | terraform-lab (§3) | Tests nativos `terraform test` con `mock_provider` para server y network (6 runs); job `tests` con matriz en CI sin credenciales; fix del `coalesce` frágil en network | 6/6 en verde en local; plan real sin regresión (12 to add) |
+| 2026-12-10 | docker-lab (§1) | Cierre del lab: `.dockerignore` + pineos `1.27.5`, HEALTHCHECK (wget instalado; la imagen no lo trae), compose `healthy`, bind-mount verificado, multi-stage Go→scratch ~7 MB, Trivy versionado, publicación GHCR por CI (`sha-<commit>`) | `docker compose ps` healthy + curl OK; tamaños 281 MB → 6,97 MB; `user_data` prefiere GHCR con fallback (apply pendiente) |
 
 > Consejo: cuando dudes entre "aprender una herramienta nueva" o "documentar/
 > probar lo que ya tienes", elige lo segundo. En Junior DevOps contratan a

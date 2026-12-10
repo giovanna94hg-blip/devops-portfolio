@@ -94,15 +94,29 @@ EOF
 cat > "$APP_DIR/docker-compose.yml" <<'EOF'
 services:
   web:
-    build:
-      context: .
-      dockerfile: Dockerfile.secure
+    image: ghcr.io/giovanna94hg-blip/devops-portfolio-web:latest
     ports:
       - "80:8080"
     restart: unless-stopped
 EOF
 
 cd "$APP_DIR"
-docker compose up -d --build
+# Preferido: imagen publicada en GHCR por CI. Fallback: build local.
+if docker compose pull; then
+  docker compose up -d
+else
+  echo "pull de GHCR fallo; construyendo localmente (fallback)"
+  cat > docker-compose.yml <<'XEOF'
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.secure
+    ports:
+      - "80:8080"
+    restart: unless-stopped
+XEOF
+  docker compose up -d --build
+fi
 docker compose ps
 echo "user_data: web segura levantada en el puerto 80 del host"
