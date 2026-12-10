@@ -72,4 +72,5 @@ module "dev_server" {
   vpc_security_group_ids = [module.network.security_group_id]
   enable_monitoring      = var.enable_monitoring
   user_data              = local.web_user_data
+  root_volume_size       = var.root_volume_size
 }

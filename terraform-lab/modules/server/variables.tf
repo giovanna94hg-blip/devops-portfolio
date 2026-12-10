@@ -32,6 +32,12 @@ variable "user_data" {
   default     = null
 }
 
+variable "root_volume_size" {
+  description = "Tamaño en GB del volumen raíz EBS (8 GB de serie se llena con Docker + imagenes)"
+  type        = number
+  default     = 8
+}
+
 variable "subnet_id" {
   description = "Subnet ID (si es null se usa la de la VPC por defecto)"
   type        = string

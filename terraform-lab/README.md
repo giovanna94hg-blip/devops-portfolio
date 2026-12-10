@@ -66,8 +66,20 @@ main.tf ──► módulos/network ──► VPC + subred pública + SG ──�
 - **Output `ssh_command`:** tras un apply, `terraform output ssh_command`
   imprime el comando listo para copiar
   (`ssh -i ~/.ssh/id_ed25519 ec2-user@<ip>`), y el SG solo permite ese
-  puerto desde tu IP `/32`. Login real pendiente de un próximo ciclo
-  apply→verify→destroy.
+  puerto desde tu IP `/32`.
+- **Ciclo SSH (2026-12-09) — qué se probó y qué no:** se aplicaron los 12
+  recursos y se verificó por API que la consola de la instancia instala
+  la clave en `authorized_keys` (`devops-lab`) y que los tags completos
+  llegan a la EC2. Dos hallazgos reales: (1) el disco raíz de 8 GB se
+  llenó en el build de Docker (`no space left on device` al registrar la
+  capa de `nginx:1.27`) — corregido con `root_volume_size = 16` (gp3) en
+  el módulo server, tras lo cual la web respondió HTTP 200; (2) el
+  login SSH desde el entorno del asistente dio timeout porque esa red
+  tiene **dos egresos públicos** (proxy vs conexión directa) y el socket
+  SSH sale por una IP distinta a la del `/32` capturado. **Pendiente:**
+  verificar el login desde una terminal normal (`ssh $(terraform output
+  -raw ssh_command)` tras un apply), donde el egreso es único. Todo se
+  destruyó en la misma sesión (0 vivas; key pair eliminado).
 
 ## Backend remoto (S3 + lock nativo)
 
@@ -126,6 +138,9 @@ cd terraform-lab
 export AWS_PROFILE=personal          # tu perfil; el backend no lee variables
 export TF_VAR_ssh_allowed_cidr="$(curl -s https://checkip.amazonaws.com)/32"
 export TF_VAR_ssh_public_key="$(cat ~/.ssh/id_ed25519.pub)"
+# Ojo: captura la IP por la MISMA ruta por la que saldra tu SSH. Si tienes
+# proxy/VPN con doble egreso, captura sin el (curl sin *_proxy) o saldra
+# por otra IP y el SG descartara el SYN (timeout, no refused).
 terraform init
 terraform plan  -var-file=dev.tfvars   # o prod.tfvars
 terraform apply -var-file=dev.tfvars   # crea la EC2 (genera coste: ver abajo)

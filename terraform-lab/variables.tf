@@ -72,6 +72,12 @@ variable "environment" {
   default     = "dev"
 }
 
+variable "root_volume_size" {
+  description = "GB del volumen raíz EBS de la EC2 (Docker + imagenes necesitan >8 GB)"
+  type        = number
+  default     = 8
+}
+
 variable "enable_web_user_data" {
   description = "Si es true, la EC2 instala Docker por user_data y levanta la web segura de docker-lab en el puerto 80"
   type        = bool

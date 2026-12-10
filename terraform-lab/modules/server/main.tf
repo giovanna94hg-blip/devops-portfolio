@@ -33,6 +33,11 @@ resource "aws_instance" "this" {
   monitoring = var.enable_monitoring
   user_data  = var.user_data
 
+  root_block_device {
+    volume_size = var.root_volume_size
+    volume_type = "gp3"
+  }
+
   tags = {
     Name        = var.server_name
     Environment = var.environment
