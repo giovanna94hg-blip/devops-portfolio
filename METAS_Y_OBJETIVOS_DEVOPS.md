@@ -377,19 +377,28 @@ nada practicado todavía. Parte de cero aquí.
       verificados, trampa `dig` (ignora `/etc/hosts` → NXDOMAIN) vs
       resolvedor del sistema, y `app.local → 127.0.0.1` funcionando
       (`dscacheutil` + `ping`) conectado con el flujo del Ingress.
-- [ ] **P1 · IP y subnetting con ejercicios resueltos:** calcula redes/broadcast/
+- [x] **P1 · IP y subnetting con ejercicios resueltos:** calcula redes/broadcast/
       rango útil de 3 subredes a mano y muestra las herramientas
       (`ip addr`, `ipcalc`). Documento corto por tema en la carpeta.
-- [ ] **P1 · TCP vs UDP en la práctica:** `ss -tlnp`/`netstat`, qué puertos
+      ✅ 2026-12-10 — `subnetting.md`: /24 en 4×/26 verificado con Python e
+      `ipcalc`, ejercicio inverso y lectura de IP, más tu red /24 real.
+- [x] **P1 · TCP vs UDP en la práctica:** `ss -tlnp`/`netstat`, qué puertos
       abren tus labs (80, 8080, 9090, 3000…) y qué pasa si están ocupados.
-- [ ] **P1 · Troubleshooting paso a paso (guía reutilizable):**
+      ✅ 2026-12-10 — `tcp-udp.md`: tabla TCP/UDP, `netstat`/`lsof` de tus 7
+      puertos de monitoring (loopback vs `*`), y error de puerto ocupado.
+- [x] **P1 · Troubleshooting paso a paso (guía reutilizable):**
       "no carga la web" → DNS → `curl -v` → puerto abierto → firewall →
       logs del contenedor. Escríbela como checklist en un `troubleshooting.md`.
-- [ ] **P1 · Firewall/Security Groups:** la regla SSH-desde-mi-IP del lab de
+      ✅ 2026-12-10 — `troubleshooting.md`: DNS→ruta→puerto→firewall→HTTP
+      con comandos macOS/Linux y tabla síntoma→causa.
+- [x] **P1 · Firewall/Security Groups:** la regla SSH-desde-mi-IP del lab de
       Terraform explicada aquí (qué es un SG, estadoful, 0.0.0.0/0 peligroso).
-- [ ] **P1 · DHCP y NAT conceptuales con un ejemplo casero:** qué IP tiene tu
+      ✅ 2026-12-10 — En `dhcp-nat-firewall.md` (+ validación /32 de Terraform).
+- [x] **P1 · DHCP y NAT conceptuales con un ejemplo casero:** qué IP tiene tu
       Mac, puerta de enlace, y qué cambia con NAT (tu Terraform y tu Ingress
       dependen de ello). Captura de `route`/`ifconfig` (datos anonimizados).
+      ✅ 2026-12-10 — Tu `en0`/gateway/máscara verificados y anonimizados;
+      NAT de casa y de VPC explicado con referencias a tus labs.
 - [ ] **P2 · Mini-lab con Docker networks:** red bridge custom, contenedores
       hablándose por nombre, y `docker network inspect` documentado
       (enlaza con §1).
@@ -486,6 +495,7 @@ anterior. Ritmo sugerido (adáptalo): ~2 sesiones/semana por bloque.
 | 2026-12-10 | docker-lab (§1) | Cierre del lab: `.dockerignore` + pineos `1.27.5`, HEALTHCHECK (wget instalado; la imagen no lo trae), compose `healthy`, bind-mount verificado, multi-stage Go→scratch ~7 MB, Trivy versionado, publicación GHCR por CI (`sha-<commit>`) | `docker compose ps` healthy + curl OK; tamaños 281 MB → 6,97 MB; `user_data` prefiere GHCR con fallback (apply pendiente) |
 | 2026-12-10 | networking-lab (§5) | Guía DNS completa (`dns.md`): registros verificados, TTL/caché, trampa dig-vs-`/etc/hosts`, y `app.local` resuelto de verdad en esta máquina conectado con el Ingress | `dscacheutil`+`ping` → 127.0.0.1 ✅; `dig` → NXDOMAIN explicado (no consulta `/etc/hosts`) |
 | 2026-12-10 | kubernetes-project (§2) | Bloque P1 completo: Kustomize base/overlays, metrics-server (fix TLS), HPA probado con carga y umbral demo (2→5→2), NetworkPolicy ingress (Traefik sí/default no), rollout+rollback, CI de validación, README con 5 incidentes | Renders dev/prod correctos; HPA `cpu: 1%/75%` en reposo; web 200 vía Service e Ingress; checks: 35 |
+| 2026-12-10 | networking-lab (§5) | Bloque P1 completo: subnetting (ejercicios /26 + `ipcalc`), TCP/UDP con `netstat`/`lsof` de tus labs, troubleshooting 5 pasos, DHCP/NAT/Firewall con tu red real anonimizada | Tus 7 puertos de monitoring identificados (loopback); red /24 de `en0` verificada; 4 documentos nuevos enlazados |
 
 > Consejo: cuando dudes entre "aprender una herramienta nueva" o "documentar/
 > probar lo que ya tienes", elige lo segundo. En Junior DevOps contratan a
