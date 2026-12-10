@@ -39,8 +39,15 @@ main.tf ──► módulos/network ──► VPC + subred pública + SG ──�
   Compose v5 lo exige para `build` y AL2023 no lo trae), escribe en
   `/opt/devops-lab` los archivos de `docker-lab/` (`Dockerfile.secure`,
   `nginx.conf.secure`, `index.html`) y los levanta por Compose en
-  `80:8080`. Limitación conocida: son *copias embebidas*; lo correcto a
-  futuro es publicar la imagen en un registro y hacer solo `pull`.
+  `80:8080`. Publicación en GHCR activa desde 2026-12-10: el script
+  intenta `docker compose pull` de
+  `ghcr.io/giovanna94hg-blip/devops-portfolio-web:latest` (publicada por
+  CI con tag `sha-<commit>`) y solo si el pull falla construye localmente
+  con los archivos embebidos (fallback). Ciclo real con GHCR ejecutado:
+  apply (12 recursos) → web HTTP 200 en ~80s → destroy total; la consola
+  serial no entregó salida en esta ocasión, así que el camino exacto
+  (pull vs fallback) no quedó distinguido sin SSH — el manifest sí se
+  verificó accesible anónimamente con `docker manifest inspect`.
 - **Ciclo real con web (2026-12-09):** el primer arranque falló en
   cloud-init (`compose build requires buildx`) — diagnosticado con
   `aws ec2 get-console-output`, sin SSH. Corregido el script, la instancia
