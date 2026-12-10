@@ -37,9 +37,11 @@ jobs:
           echo "prod: $(grep -c '^kind:' rendered/prod.yaml) recursos"
 
       - name: Validar manifiestos (dry-run cliente, sin cluster)
+        # --validate=false: sin API server no hay OpenAPI que descargar
+        # (fallo real del primer run: dial tcp [::1]:8080 refused).
         run: |
-          kubectl apply --dry-run=client -f rendered/dev.yaml
-          kubectl apply --dry-run=client -f rendered/prod.yaml
+          kubectl apply --dry-run=client --validate=false -f rendered/dev.yaml
+          kubectl apply --dry-run=client --validate=false -f rendered/prod.yaml
 
       - name: Comprobar diferencias dev/prod esperadas
         run: |
