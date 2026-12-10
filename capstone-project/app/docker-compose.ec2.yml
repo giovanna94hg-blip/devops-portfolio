@@ -1,0 +1,8 @@
+# Override para la EC2: publica la web en el puerto 80 publico del host.
+# En local se usa solo docker-compose.yml (loopback 18080, para coexistir
+# con el stack de monitoring-lab). Compose fusiona las listas de ports:
+#   docker compose -f docker-compose.yml -f docker-compose.ec2.yml config
+services:
+  web:
+    ports:
+      - "80:8080"

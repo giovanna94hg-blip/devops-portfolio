@@ -27,13 +27,15 @@ cd /opt
 rm -rf devops-portfolio
 git clone --depth 1 https://github.com/giovanna94hg-blip/devops-portfolio.git
 
-# Levantar la web del capstone: pull de GHCR primero, fallback build local
+# Levantar la web del capstone: pull de GHCR primero, fallback build local.
+# -f ec2.yml fusiona el puerto publico 80 (en local el compose usa 18080 loopback).
 cd /opt/devops-portfolio/capstone-project/app
-if docker compose pull; then
-  docker compose up -d
+COMPOSE="docker compose -f docker-compose.yml -f docker-compose.ec2.yml"
+if $COMPOSE pull; then
+  $COMPOSE up -d
 else
   echo "pull de GHCR fallo; fallback: build local desde docker-lab"
-  docker compose up -d --build
+  $COMPOSE up -d --build
 fi
-docker compose ps
+$COMPOSE ps
 echo "capstone: web levantada (GHCR preferida, fallback local)"
