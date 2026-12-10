@@ -225,8 +225,13 @@ outputs útiles (IP pública/privada, AZ, instance ID), ficheros `dev.tfvars`
       ✅ 2026-12-09 — `default_tags` con variables `project_name`/`owner`;
       verificado en plan (`tags_all` con Owner/Project/ManagedBy en todo
       el stack).
-- [ ] **P1 · Calidad en CI:** `terraform fmt -check`, `terraform validate` y
+- [x] **P1 · Calidad en CI:** `terraform fmt -check`, `terraform validate` y
       `plan` en PR (sin credenciales reales: secretos de repo o `-backend=false`).
+      ✅ 2026-12-09/10 — Workflow raíz con `fmt-check`+`validate` (sin
+      credenciales) y `plan` solo-lectura contra el backend S3 usando el
+      usuario IAM dedicado `github-terraform-ci` (política mínima
+      versionada en `ci/tf-ci-policy.json`; secretos solo en GitHub
+      Secrets). Runs verdes verificados (48457899275); sin apply jamás en CI.
 - [x] **P1 · `user_data` que instale Docker y deje un compose sirviendo:**
       script cloud-init en la EC2 (CloudInit documentado en el README del lab).
       ✅ 2026-12-09 — `user_data/web-docker.sh` instala Docker + plugins
@@ -432,6 +437,7 @@ anterior. Ritmo sugerido (adáptalo): ~2 sesiones/semana por bloque.
 | 2026-12-09 | terraform-lab (§3) | Web real por `user_data`: Docker + Compose/Buildx pineados en la EC2 levantan la web segura de docker-lab en :80; fallo Buildx diagnosticado por consola y corregido con reemplazo `-replace` | HTTP 200 con el HTML esperado (~1 min de sondeo) → destroy de los 11 recursos (0 vivas, 37 versiones en S3) |
 | 2026-12-09 | terraform-lab (§3) | Tags comunes vía `default_tags` (Project/Owner/ManagedBy) + key pair SSH gestionado por Terraform y output `ssh_command`; todo verificado por plan sin aplicar | Negativo: clave pública inventada rechazada; positivo: 12 to add con `tags_all` completos y `ssh_command` known-after-apply |
 | 2026-12-09 | terraform-lab (§3) | Ciclo SSH aplicado (12 recursos): hallazgo ENOSPC con disco de 8 GB → volumen gp3 de 16 GB parametrizado; web HTTP 200 y clave en `authorized_keys` verificadas; login bloqueado por doble egreso del entorno del asistente | Todo destruido sin residuos; login pendiente de verificar desde terminal normal (un solo egreso) |
+| 2026-12-10 | terraform-lab (§3) | CI de Terraform activa: usuario IAM `github-terraform-ci` con política mínima (plan solo-lectura + lock S3 acotado) y workflow `fmt/validate/plan`; secretos cargados por la operadora desde su terminal (key rotada tras exposición del ID, sin material en el chat) | Runs verdes: `fmt-and-validate` 21s + `plan` 16s (48457899275); `apply` jamás en CI |
 
 > Consejo: cuando dudes entre "aprender una herramienta nueva" o "documentar/
 > probar lo que ya tienes", elige lo segundo. En Junior DevOps contratan a

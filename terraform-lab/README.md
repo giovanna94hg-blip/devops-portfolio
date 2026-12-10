@@ -182,6 +182,40 @@ Verificado con tres planes (sin apply): `dev.tfvars` → `Name = "dev"`,
 es un nombre interno de Terraform (renombrarlo exigiría un bloque `moved`
 en el state) y no es visible en AWS.
 
+## CI con GitHub Actions (solo lectura)
+
+Workflow raíz `.github/workflows/terraform-ci.yml`, disparado por cambios
+en `terraform-lab/**` (push/PR a `main`) o manualmente:
+
+- **`fmt-and-validate`** (sin credenciales): `terraform fmt -check`,
+  `init -backend=false`, `validate`.
+- **`plan`** (con credenciales): `init` contra el backend S3 real y
+  `terraform plan … -detailed-exitcode`. **Nunca hay `apply` en CI.**
+  Las variables de validación estricta (IP `/32`, clave pública) se
+  satisfacen con valores dummy con forma válida: suficientes para un
+  plan de lectura con el state vacío, sin filtrar datos reales.
+
+La identidad de CI es el usuario IAM dedicado `github-terraform-ci` con la
+política mínima versionada en `ci/tf-ci-policy.json` (adjunta antes de
+crear su access key): lectura `Describe/Get/List`, acceso S3 acotado al
+bucket del state y a su clave (incl. `.tflock` para el lock nativo), y
+denegación explícita de `iam:*`, `TerminateInstances`, `RunInstances`,
+etc. Las credenciales viven solo en los *secrets* del repo de GitHub
+(`AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY`), cargadas por la operadora
+desde su terminal; jamás en el código ni en el historial.
+
+> **Nota de seguridad (2026-12-09):** al crear la primera access key del
+> usuario CI, su ID se imprimió por pantalla durante la sesión de trabajo.
+> Se rotó en el acto (borrada en AWS y recreada sin imprimir valores; el
+> secreto viajó por archivo temporal `600` de disco a `gh secret set`, sin
+> pasar por el chat). El ID solo no sirve sin el secreto, pero es buena
+> práctica no exponerlo: **nunca imprimas material de credenciales**.
+
+Primer run verde verificado (2026-12-10): ambos jobs en éxito
+(`fmt-and-validate` 21s, `plan` 16s) tras cargar los secretos; el run
+previo sin credenciales falló correctamente en `init`
+(*No valid credential sources found*) sin aplicar nada.
+
 ## Archivos
 
 | Archivo | Qué es |
@@ -193,3 +227,4 @@ en el state) y no es visible en AWS.
 | `modules/network/` | Módulo de red: VPC, subred pública, IGW, rutas y SG con SSH /32 |
 | `user_data/web-docker.sh` | cloud-init: Docker + Compose/Buildx pineados + web segura en `/opt/devops-lab` |
 | `.terraform.lock.hcl` | Versiones fijadas del provider AWS (sí va a Git) |
+| `ci/tf-ci-policy.json` | Política IAM mínima del usuario de CI (`github-terraform-ci`) |
