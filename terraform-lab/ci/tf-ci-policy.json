@@ -1,0 +1,52 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "TerraformPlanReadOnly",
+      "Effect": "Allow",
+      "Action": [
+        "ec2:Describe*",
+        "ec2:Get*",
+        "ec2:List*",
+        "iam:Get*",
+        "iam:List*",
+        "sts:GetCallerIdentity"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "StateBackendAccess",
+      "Effect": "Allow",
+      "Action": [
+        "s3:ListBucket",
+        "s3:GetBucketLocation",
+        "s3:GetBucketVersioning",
+        "s3:GetBucketTagging",
+        "s3:GetEncryptionConfiguration",
+        "s3:GetObject",
+        "s3:PutObject",
+        "s3:DeleteObject"
+      ],
+      "Resource": [
+        "arn:aws:s3:::devops-portfolio-tfstate-782788223481",
+        "arn:aws:s3:::devops-portfolio-tfstate-782788223481/terraform-lab/terraform.tfstate",
+        "arn:aws:s3:::devops-portfolio-tfstate-782788223481/terraform-lab/terraform.tfstate.tflock"
+      ]
+    },
+    {
+      "Sid": "DenyDangerous",
+      "Effect": "Deny",
+      "Action": [
+        "iam:*",
+        "organizations:*",
+        "ec2:TerminateInstances",
+        "ec2:RunInstances",
+        "ec2:CreateTags",
+        "s3:DeleteBucket",
+        "s3:PutBucketPolicy",
+        "s3:DeleteObjectVersion"
+      ],
+      "Resource": "*"
+    }
+  ]
+}
