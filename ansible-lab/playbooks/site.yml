@@ -1,0 +1,41 @@
+---
+# Playbook del lab: estructura + contenido idempotente.
+# Seguro de ejecutar dos veces: la 2a pasada no cambia nada (ok=..., changed=0).
+- name: Preparar web estatica del lab
+  hosts: local
+  gather_facts: false
+  vars:
+    lab_root: "{{ lookup('env', 'HOME') }}/ansible-lab-test"
+    index_content: |
+      <!DOCTYPE html>
+      <html><head><title>Ansible Lab</title></head>
+      <body><h1>Servido por Ansible (idempotente)</h1></body></html>
+
+  tasks:
+    - name: Crear estructura de directorios
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        mode: "0755"
+      loop:
+        - "{{ lab_root }}"
+        - "{{ lab_root }}/site"
+        - "{{ lab_root }}/logs"
+
+    - name: Desplegar index.html
+      ansible.builtin.copy:
+        content: "{{ index_content }}"
+        dest: "{{ lab_root }}/site/index.html"
+        mode: "0644"
+      notify: Reiniciar servicio web (simulado)
+
+    - name: Dejar MOTD del lab
+      ansible.builtin.copy:
+        content: "Gestionado por Ansible - no editar a mano\n"
+        dest: "{{ lab_root }}/motd.txt"
+        mode: "0644"
+
+  handlers:
+    - name: Reiniciar servicio web (simulado)
+      ansible.builtin.debug:
+        msg: "Handler ejecutado: en la EC2 seria 'systemd: name=docker state=restarted'"

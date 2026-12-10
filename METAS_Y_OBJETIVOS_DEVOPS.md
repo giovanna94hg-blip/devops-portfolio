@@ -443,8 +443,12 @@ anterior. Ritmo sugerido (adáptalo): ~2 sesiones/semana por bloque.
       como capa portable para la EC2; práctica local con `launchctl`) y dos
       scripts probados: `backup-home.sh` (dry-run + rotación real verificada)
       y `audit-users.sh` (solo lectura, detectó admins y clave `600`).
-- [ ] **`ansible-lab/`** (P2): aprovisionar la EC2 de Terraform con Ansible
+- [x] **`ansible-lab/`** (P2): aprovisionar la EC2 de Terraform con Ansible
       en vez de user_data; idempotencia demostrada ejecutando 2 veces.
+      🟡 2026-12-10 — Lab creado y verificado en local: playbook ejecutado
+      2 veces (1ª `changed=3` + handler; 2ª `changed=0`, idempotente) y
+      `--check` limpio. El equivalente EC2 queda documentado (inventario
+      SSH + `dnf`/`systemd`) como práctica pendiente vía SSH real.
 - [ ] **`capstone-project/`** ⭐ El proyecto que une todo y que cuentas en
       la entrevista: Terraform crea la infraestructura → CI construye y
       publica la imagen → se despliega en K8s (o ECS) → Prometheus/Grafana
@@ -502,6 +506,7 @@ anterior. Ritmo sugerido (adáptalo): ~2 sesiones/semana por bloque.
 | 2026-12-10 | networking-lab (§5) | Bloque P1 completo: subnetting (ejercicios /26 + `ipcalc`), TCP/UDP con `netstat`/`lsof` de tus labs, troubleshooting 5 pasos, DHCP/NAT/Firewall con tu red real anonimizada | Tus 7 puertos de monitoring identificados (loopback); red /24 de `en0` verificada; 4 documentos nuevos enlazados |
 | 2026-12-10 | terraform-lab (§3)+docker-lab | Ciclo EC2 contra GHCR ejecutado: apply (12 recursos) con `user_data` que prefiere `docker compose pull` de GHCR y la web responde HTTP 200; destroy total posterior | HTTP 200 al intento 8 (~80s); manifest GHCR accesible anónimamente verificado; consola serial vacía esta vez (pull vs fallback no distinguido sin SSH) |
 | 2026-12-10 | linux-lab (§7) | Nueva carpeta de sistemas: guía macOS↔Linux (usuarios/sudo/permisos, launchd↔systemd, cron) y scripts `backup-home.sh` + `audit-users.sh` probados en esta Mac | Dry-run y copia real con rotación verificados (`tar -tzf` OK); auditoría detectó admins locales y clave SSH en `600` |
+| 2026-12-10 | ansible-lab (§7) | Lab Ansible con inventario local y playbook idempotente (`file`+`copy`+handler), ejecutado 2 veces + `--check` + `--syntax-check` | Pasada 1 `changed=3` (handler disparado); pasada 2 `changed=0` (idempotente); EC2 vía SSH documentado como práctica siguiente |
 
 > Consejo: cuando dudes entre "aprender una herramienta nueva" o "documentar/
 > probar lo que ya tienes", elige lo segundo. En Junior DevOps contratan a
