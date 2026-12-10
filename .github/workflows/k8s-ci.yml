@@ -36,12 +36,14 @@ jobs:
           echo "dev: $(grep -c '^kind:' rendered/dev.yaml) recursos"
           echo "prod: $(grep -c '^kind:' rendered/prod.yaml) recursos"
 
-      - name: Validar manifiestos (dry-run cliente, sin cluster)
-        # --validate=false: sin API server no hay OpenAPI que descargar
-        # (fallo real del primer run: dial tcp [::1]:8080 refused).
+      - name: Validar manifiestos con kubeconform (offline, sin cluster)
+        # kubectl apply --dry-run=client necesita el API server incluso con
+        # --validate=false (lista de API groups). kubeconform valida contra
+        # los esquemas publicos de Kubernetes sin ningun servidor.
         run: |
-          kubectl apply --dry-run=client --validate=false -f rendered/dev.yaml
-          kubectl apply --dry-run=client --validate=false -f rendered/prod.yaml
+          curl -sL -o /tmp/kubeconform.tar.gz https://github.com/yannh/kubeconform/releases/download/v0.6.7/kubeconform-linux-amd64.tar.gz
+          tar -xzf /tmp/kubeconform.tar.gz -C /tmp kubeconform
+          /tmp/kubeconform -summary rendered/dev.yaml rendered/prod.yaml
 
       - name: Comprobar diferencias dev/prod esperadas
         run: |
