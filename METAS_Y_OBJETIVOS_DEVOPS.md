@@ -436,9 +436,13 @@ anterior. Ritmo sugerido (adáptalo): ~2 sesiones/semana por bloque.
       build (Docker), tests, escaneo (Trivy), validación (kubeconform,
       `terraform fmt/validate`) y despliegue a un entorno efímero.
       *Evidencia:* PR con pipeline verde y una release/tag automático.
-- [ ] **`linux-lab/`** (Bash + sistema): scripts que ya usas en K8s merecen
+- [x] **`linux-lab/`** (Bash + sistema): scripts que ya usas en K8s merecen
       carpeta propia — permisos, usuarios, systemd, `journalctl`, cron,
       `awk/sed/grep`, proceso de añadir un usuario con sudo y auditarlo.
+      ✅ 2026-12-10 — Carpeta creada con guía macOS↔Linux (systemd/`journalctl`
+      como capa portable para la EC2; práctica local con `launchctl`) y dos
+      scripts probados: `backup-home.sh` (dry-run + rotación real verificada)
+      y `audit-users.sh` (solo lectura, detectó admins y clave `600`).
 - [ ] **`ansible-lab/`** (P2): aprovisionar la EC2 de Terraform con Ansible
       en vez de user_data; idempotencia demostrada ejecutando 2 veces.
 - [ ] **`capstone-project/`** ⭐ El proyecto que une todo y que cuentas en
@@ -497,6 +501,7 @@ anterior. Ritmo sugerido (adáptalo): ~2 sesiones/semana por bloque.
 | 2026-12-10 | kubernetes-project (§2) | Bloque P1 completo: Kustomize base/overlays, metrics-server (fix TLS), HPA probado con carga y umbral demo (2→5→2), NetworkPolicy ingress (Traefik sí/default no), rollout+rollback, CI de validación, README con 5 incidentes | Renders dev/prod correctos; HPA `cpu: 1%/75%` en reposo; web 200 vía Service e Ingress; checks: 35 |
 | 2026-12-10 | networking-lab (§5) | Bloque P1 completo: subnetting (ejercicios /26 + `ipcalc`), TCP/UDP con `netstat`/`lsof` de tus labs, troubleshooting 5 pasos, DHCP/NAT/Firewall con tu red real anonimizada | Tus 7 puertos de monitoring identificados (loopback); red /24 de `en0` verificada; 4 documentos nuevos enlazados |
 | 2026-12-10 | terraform-lab (§3)+docker-lab | Ciclo EC2 contra GHCR ejecutado: apply (12 recursos) con `user_data` que prefiere `docker compose pull` de GHCR y la web responde HTTP 200; destroy total posterior | HTTP 200 al intento 8 (~80s); manifest GHCR accesible anónimamente verificado; consola serial vacía esta vez (pull vs fallback no distinguido sin SSH) |
+| 2026-12-10 | linux-lab (§7) | Nueva carpeta de sistemas: guía macOS↔Linux (usuarios/sudo/permisos, launchd↔systemd, cron) y scripts `backup-home.sh` + `audit-users.sh` probados en esta Mac | Dry-run y copia real con rotación verificados (`tar -tzf` OK); auditoría detectó admins locales y clave SSH en `600` |
 
 > Consejo: cuando dudes entre "aprender una herramienta nueva" o "documentar/
 > probar lo que ya tienes", elige lo segundo. En Junior DevOps contratan a
