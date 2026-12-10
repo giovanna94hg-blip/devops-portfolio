@@ -22,6 +22,26 @@ terraform {
 provider "aws" {
   region  = var.region
   profile = var.aws_profile
+
+  # Tags comunes a TODOS los recursos (se fusionan en etiquetado tags_all
+  # con los tags propios de cada recurso, que ganan en caso de duplicado).
+  default_tags {
+    tags = {
+      Project   = var.project_name
+      Owner     = var.owner
+      ManagedBy = "terraform"
+    }
+  }
+}
+
+# Key pair SSH gestionado por Terraform: solo sube la clave publica.
+resource "aws_key_pair" "lab" {
+  key_name   = var.key_pair_name
+  public_key = var.ssh_public_key
+
+  tags = {
+    Name = var.key_pair_name
+  }
 }
 
 locals {
@@ -33,6 +53,7 @@ locals {
 module "network" {
   source = "./modules/network"
 
+  project_name     = var.project_name
   environment      = var.environment
   ssh_allowed_cidr = var.ssh_allowed_cidr
 }
@@ -46,7 +67,7 @@ module "dev_server" {
   environment            = var.environment
   instance_type          = var.instance_type
   ami_id                 = var.ami_id
-  key_name               = var.key_name
+  key_name               = aws_key_pair.lab.key_name
   subnet_id              = module.network.public_subnet_id
   vpc_security_group_ids = [module.network.security_group_id]
   enable_monitoring      = var.enable_monitoring

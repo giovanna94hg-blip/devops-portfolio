@@ -57,3 +57,8 @@ output "network_security_group_id" {
   description = "ID del security group de la EC2"
   value       = module.network.security_group_id
 }
+
+output "ssh_command" {
+  description = "Comando SSH listo para copiar (requiere tu clave privada local en ssh_private_key_path; el SG solo permite tu IP /32)"
+  value       = "ssh -i ${var.ssh_private_key_path} ec2-user@${module.dev_server.public_ip}"
+}

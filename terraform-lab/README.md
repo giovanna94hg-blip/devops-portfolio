@@ -50,6 +50,25 @@ main.tf ──► módulos/network ──► VPC + subred pública + SG ──�
   contenido esperado en ~1 min de sondeo; después, destroy total
   (0 instancias vivas, state remoto vacío).
 
+## Tags comunes y acceso SSH
+
+- **`default_tags` del provider:** `Project` (var `project_name`), `Owner`
+  (var `owner`) y `ManagedBy = "terraform"` se aplican a *todos* los
+  recursos y se fusionan en `tags_all` con los tags propios de cada uno
+  (`Name`, `Environment`). Verificado en el plan: `Owner` aparece en los
+  `tags_all` de los recursos del stack.
+- **Key pair gestionado por Terraform** (`aws_key_pair.lab`): se crea desde
+  `var.ssh_public_key`, que se pasa al ejecutar con
+  `TF_VAR_ssh_public_key="$(cat ~/.ssh/id_ed25519.pub)"` — la clave
+  *privada* nunca sale de tu Mac ni entra a Git (en el state solo queda la
+  pública, dentro del bucket privado). La variable valida el formato
+  OpenSSH (una clave inventada hace fallar el plan).
+- **Output `ssh_command`:** tras un apply, `terraform output ssh_command`
+  imprime el comando listo para copiar
+  (`ssh -i ~/.ssh/id_ed25519 ec2-user@<ip>`), y el SG solo permite ese
+  puerto desde tu IP `/32`. Login real pendiente de un próximo ciclo
+  apply→verify→destroy.
+
 ## Backend remoto (S3 + lock nativo)
 
 | Ajuste | Valor |
@@ -106,6 +125,7 @@ Los archivos `terraform.tfstate*` que puedan quedar en local están en
 cd terraform-lab
 export AWS_PROFILE=personal          # tu perfil; el backend no lee variables
 export TF_VAR_ssh_allowed_cidr="$(curl -s https://checkip.amazonaws.com)/32"
+export TF_VAR_ssh_public_key="$(cat ~/.ssh/id_ed25519.pub)"
 terraform init
 terraform plan  -var-file=dev.tfvars   # o prod.tfvars
 terraform apply -var-file=dev.tfvars   # crea la EC2 (genera coste: ver abajo)

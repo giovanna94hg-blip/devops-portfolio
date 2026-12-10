@@ -10,6 +10,40 @@ variable "aws_profile" {
   default     = null
 }
 
+variable "project_name" {
+  description = "Proyecto (tag Project por defecto en todos los recursos)"
+  type        = string
+  default     = "devops-portfolio"
+}
+
+variable "owner" {
+  description = "Propietario (tag Owner por defecto en todos los recursos)"
+  type        = string
+  default     = "Giovanna"
+}
+
+variable "key_pair_name" {
+  description = "Nombre del key pair de AWS para SSH (gestionado por aws_key_pair)"
+  type        = string
+  default     = "devops-lab"
+}
+
+variable "ssh_public_key" {
+  description = "Tu clave SSH publica (contenido .pub). Se pasa al ejecutar con TF_VAR_ssh_public_key; la privada nunca sale de tu Mac"
+  type        = string
+
+  validation {
+    condition     = startswith(var.ssh_public_key, "ssh-ed25519") || startswith(var.ssh_public_key, "ssh-rsa") || startswith(var.ssh_public_key, "ecdsa-sha2-nistp256")
+    error_message = "ssh_public_key debe ser una clave publica OpenSSH valida (ssh-ed25519 / ssh-rsa / ecdsa-…), por ejemplo el contenido de ~/.ssh/id_ed25519.pub."
+  }
+}
+
+variable "ssh_private_key_path" {
+  description = "Ruta local de tu clave privada SSH (solo para construir el output ssh_command)"
+  type        = string
+  default     = "~/.ssh/id_ed25519"
+}
+
 variable "ssh_allowed_cidr" {
   description = "Tu IP publica como /32 para SSH. Sin default: pasala al ejecutar (TF_VAR_ssh_allowed_cidr), nunca la escribas en un tfvars del repo."
   type        = string
@@ -56,11 +90,8 @@ variable "ami_id" {
   default     = null
 }
 
-variable "key_name" {
-  description = "Nombre del key pair para SSH (opcional)"
-  type        = string
-  default     = null
-}
+# El key pair ya no es una variable suelta (key_name): lo proporciona
+# el recurso aws_key_pair.lab (main.tf) desde ssh_public_key.
 
 # La subred y el security group ya no son variables: los aporta
 # modules/network (subnet_id / vpc_security_group_ids del modulo server).

@@ -220,8 +220,11 @@ outputs útiles (IP pública/privada, AZ, instance ID), ficheros `dev.tfvars`
       en terminal (nunca impresa ni commiteada): 11 creados y verificados
       por CLI (SG SSH solo /32), plan convergente y destroy total
       (VPC/subnet/SG inexistentes, 0 EC2 vivas).
-- [ ] **P1 · Estándar de tags comunes** (`Project`, `Owner`, `ManagedBy=terraform`)
+- [x] **P1 · Estándar de tags comunes** (`Project`, `Owner`, `ManagedBy=terraform`)
       vía bloque `default_tags` en el provider.
+      ✅ 2026-12-09 — `default_tags` con variables `project_name`/`owner`;
+      verificado en plan (`tags_all` con Owner/Project/ManagedBy en todo
+      el stack).
 - [ ] **P1 · Calidad en CI:** `terraform fmt -check`, `terraform validate` y
       `plan` en PR (sin credenciales reales: secretos de repo o `-backend=false`).
 - [x] **P1 · `user_data` que instale Docker y deje un compose sirviendo:**
@@ -230,9 +233,13 @@ outputs útiles (IP pública/privada, AZ, instance ID), ficheros `dev.tfvars`
       pineados (Compose v5.8.1, Buildx v0.39.1) y levanta la web segura de
       docker-lab en `:80`; HTTP 200 real verificado tras corregir el fallo
       de Buildx vía consola EC2, y destroy total posterior.
-- [ ] **P1 · Output de conexión SSH:** output listo para copiar
-      (`ssh ec2-user@<ip>`). Pendiente: hoy no hay key pair configurado
-      (`key_name` null), así que el comando aún no sería utilizable.
+- [x] **P1 · Output de conexión SSH:** output listo para copiar
+      (`ssh ec2-user@<ip>`).
+      ✅ 2026-12-09 — Key pair gestionado por Terraform desde la clave
+      pública local (validada; la privada no sale de la Mac) y output
+      `ssh_command` definido; verificado por plan (12 to add,
+      `ssh_command` known-after-apply). El login SSH real queda como
+      siguiente ciclo apply→verify→destroy.
 - [ ] **P2 · Segundo recurso realista:** S3 para estáticos o RDS pequeña con
       parametrización; explica elección de instance/storage y backup.
 - [ ] **P2 · Pruebas:** `terraform test` (`.tftest.hcl`) de al menos el módulo
@@ -419,6 +426,7 @@ anterior. Ritmo sugerido (adáptalo): ~2 sesiones/semana por bloque.
 | 2026-12-09 | terraform-lab (§3) | Red propia implementada como módulo `modules/network` (VPC, subred pública, IGW, SG SSH /32 validado) e integrada con la EC2; verificada por plan sin aplicar | Negativo `0.0.0.0/0` rechazado; plan: 11 to add (10 red + EC2); IP real solo por variable de terminal, nunca en el repo |
 | 2026-12-09 | terraform-lab (§3) | Ciclo completo de la red: apply de los 11 recursos con la IP real del operador (solo en terminal), verificación por CLI y destroy total en la misma sesión | SG: 22 solo /32 (sanitizado), 80/443 públicos; EC2 running en subnet/SG propios → todo destruido (0 vivas, 26 versiones en S3) |
 | 2026-12-09 | terraform-lab (§3) | Web real por `user_data`: Docker + Compose/Buildx pineados en la EC2 levantan la web segura de docker-lab en :80; fallo Buildx diagnosticado por consola y corregido con reemplazo `-replace` | HTTP 200 con el HTML esperado (~1 min de sondeo) → destroy de los 11 recursos (0 vivas, 37 versiones en S3) |
+| 2026-12-09 | terraform-lab (§3) | Tags comunes vía `default_tags` (Project/Owner/ManagedBy) + key pair SSH gestionado por Terraform y output `ssh_command`; todo verificado por plan sin aplicar | Negativo: clave pública inventada rechazada; positivo: 12 to add con `tags_all` completos y `ssh_command` known-after-apply |
 
 > Consejo: cuando dudes entre "aprender una herramienta nueva" o "documentar/
 > probar lo que ya tienes", elige lo segundo. En Junior DevOps contratan a
