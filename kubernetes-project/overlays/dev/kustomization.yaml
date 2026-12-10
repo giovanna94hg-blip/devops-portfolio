@@ -1,0 +1,16 @@
+# Overlay dev: 2 replicas, nginx 1.27, mensaje development, HPA 2-5.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../../base
+  - hpa.yaml
+
+patches:
+  - target:
+      kind: Deployment
+      name: web-app
+    path: deployment-patch.yaml
+
+# Sin override de imagen: la base ya fija mi-web-segura:v3 (la que corre sana).
+# En prod se cambia el tag a traves de images: (ver overlay prod).

@@ -1,4 +1,3 @@
-
 #!/usr/bin/env bash
 
 set -euo pipefail
@@ -9,17 +8,27 @@ PROJECT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 
 cd "$PROJECT_DIR"
 
-echo "Iniciando despliegue de Kubernetes..."
+# Entorno a desplegar: ./scripts/deploy.sh [dev|prod]   (defecto: dev)
+ENV="${1:-dev}"
+OVERLAY="overlays/${ENV}"
 
-# Aplicar manifiestos en orden
-kubectl apply -f namespace.yaml
-kubectl apply -f configmap.yaml
-kubectl apply -f secret.yaml
-kubectl apply -f storage.yaml
-kubectl apply -f rbac.yaml
-kubectl apply -f deployment.yaml
-kubectl apply -f service.yaml
-kubectl apply -f ingress.yaml
+if [[ ! -d "$OVERLAY" ]]; then
+    echo "ERROR: overlay no encontrado: $OVERLAY (usa dev o prod)"
+    exit 1
+fi
 
-echo "Despliegue completado."
+echo "Desplegando entorno '${ENV}' con Kustomize (${OVERLAY})..."
 
+# 1) Manifiestos del overlay (incluye namespace, config, storage, app, svc, ingress, hpa)
+kubectl apply -k "$OVERLAY"
+
+# 2) Secret local (creado desde secret.example.yaml; nunca va a Git)
+if [[ -f secret.yaml ]]; then
+    kubectl apply -f secret.yaml
+    echo "Secret local aplicado."
+else
+    echo "ADVERTENCIA: secret.yaml no existe; los pods arrancaran sin APP_USERNAME/APP_PASSWORD."
+    echo "Crea uno desde la plantilla: cp secret.example.yaml secret.yaml"
+fi
+
+echo "Despliegue completado (entorno: ${ENV})."

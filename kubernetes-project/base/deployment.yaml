@@ -3,7 +3,6 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: web-app
-  namespace: k8s-project
   labels:
     app: web-app
 spec:
@@ -20,9 +19,18 @@ spec:
       automountServiceAccountToken: false
       containers:
         - name: nginx
-          image: nginx:1.27
+          image: mi-web-segura:v3
           ports:
-            - containerPort: 80
+            - containerPort: 8080
+
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            runAsNonRoot: true
+            runAsUser: 101
+            readOnlyRootFilesystem: false
 
           env:
             - name: APP_NAME
@@ -70,14 +78,14 @@ spec:
           readinessProbe:
             httpGet:
               path: /
-              port: 80
+              port: 8080
             initialDelaySeconds: 5
             periodSeconds: 5
 
           livenessProbe:
             httpGet:
               path: /
-              port: 80
+              port: 8080
             initialDelaySeconds: 10
             periodSeconds: 10
 

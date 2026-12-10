@@ -158,22 +158,38 @@ confirmación explícita), `secret.example.yaml` fuera de Git.
       tiene un único manifiesto por recurso.
       ✅ 2026-12-08 — Ambos `*-backup.yaml` borrados; en el monorepo queda
       un único `deployment.yaml` y `service.yaml`.
-- [ ] **P0 · README: sección de troubleshooting real** — pega 2-3 incidentes
+- [x] **P0 · README: sección de troubleshooting real** — pega 2-3 incidentes
       que te pasaron (CrashLoopBackOff, ImagePullBackOff, PVC Pending…) con
       el comando que usaste (`describe`, `logs`, `events`) y la solución.
       Esto vale más que todo el manifiesto junto en una entrevista.
-- [ ] **P1 · Separación por entornos con Kustomize** (`base/` + `overlays/dev|prod`):
+      ✅ 2026-12-10 — Cinco incidentes reales en el README §14 (metrics-server
+      x509, HPA en namespace equivocado, CrashLoop por desalineación
+      imagen/puerto, CNI egress, rollout lento).
+- [x] **P1 · Separación por entornos con Kustomize** (`base/` + `overlays/dev|prod`):
       mismo código, distinta réplica/tag/imagen por entorno. Es el estándar
       que piden las empresas frente a YAML sueltos repetidos.
-- [ ] **P1 · HPA (HorizontalPodAutoscaler)** sobre CPU: demuéstralo generando
+      ✅ 2026-12-10 — Base común + overlays (dev 2/HPA 2–5@75, prod 3/HPA
+      3–8@70 + ConfigMap production); renders validados antes de aplicar.
+- [x] **P1 · HPA (HorizontalPodAutoscaler)** sobre CPU: demuéstralo generando
       carga y documenta `kubectl get hpa` escalando 2→N.
-- [ ] **P1 · NetworkPolicy** deny-by-default: solo el namespace puede hablar
+      ✅ 2026-12-10 — metrics-server instalado (fix TLS kubelet); bajo carga
+      real llegó a 62–69% sin escalar (correcto, bajo el 75%); con umbral
+      temporal de demo al 30% escaló 2→3→5 y regresó a 2 (restaurado 75%).
+- [x] **P1 · NetworkPolicy** deny-by-default: solo el namespace puede hablar
       entre pods y solo Ingress entra. Documenta el test (curl que falla).
-- [ ] **P1 · Rolling update y rollback:** cambia la versión de la imagen,
+      🟡 2026-12-10 — Ingress deny-by-default + solo Traefik verificado en
+      ambos sentidos (desde `traefik` pasa; desde `default` bloqueado).
+      El egress completo queda limitado por el CNI de Docker Desktop
+      (documentado en el YAML/README: requiere CNI estándar).
+- [x] **P1 · Rolling update y rollback:** cambia la versión de la imagen,
       muestra `rollout status`, haz `rollout undo` y documenta ambos.
-- [ ] **P1 · Validación en CI:** job de GitHub Actions con
+      ✅ 2026-12-10 — `set image` a v2 y `rollout undo` de vuelta a v3
+      ejecutados y documentados.
+- [x] **P1 · Validación en CI:** job de GitHub Actions con
       `kubectl apply --dry-run=client` / `kubeconform` sobre los manifiestos
       en cada PR. (Hoy la CI solo existe en `docker-lab/`.)
+      ✅ 2026-12-10 — `.github/workflows/k8s-ci.yml`: render Kustomize de
+      ambos overlays + dry-run de cliente + chequeo de diferencias dev/prod.
 - [ ] **P2 · Helm:** empaqueta el mismo proyecto como chart con `values.yaml`
       (dev/prod) o, al menos, documenta por qué elegiste Kustomize sobre Helm.
 - [ ] **P2 · PodDisruptionBudget** y `runAsNonRoot`/`readOnlyRootFilesystem`
@@ -469,6 +485,7 @@ anterior. Ritmo sugerido (adáptalo): ~2 sesiones/semana por bloque.
 | 2026-12-10 | terraform-lab (§3) | Tests nativos `terraform test` con `mock_provider` para server y network (6 runs); job `tests` con matriz en CI sin credenciales; fix del `coalesce` frágil en network | 6/6 en verde en local; plan real sin regresión (12 to add) |
 | 2026-12-10 | docker-lab (§1) | Cierre del lab: `.dockerignore` + pineos `1.27.5`, HEALTHCHECK (wget instalado; la imagen no lo trae), compose `healthy`, bind-mount verificado, multi-stage Go→scratch ~7 MB, Trivy versionado, publicación GHCR por CI (`sha-<commit>`) | `docker compose ps` healthy + curl OK; tamaños 281 MB → 6,97 MB; `user_data` prefiere GHCR con fallback (apply pendiente) |
 | 2026-12-10 | networking-lab (§5) | Guía DNS completa (`dns.md`): registros verificados, TTL/caché, trampa dig-vs-`/etc/hosts`, y `app.local` resuelto de verdad en esta máquina conectado con el Ingress | `dscacheutil`+`ping` → 127.0.0.1 ✅; `dig` → NXDOMAIN explicado (no consulta `/etc/hosts`) |
+| 2026-12-10 | kubernetes-project (§2) | Bloque P1 completo: Kustomize base/overlays, metrics-server (fix TLS), HPA probado con carga y umbral demo (2→5→2), NetworkPolicy ingress (Traefik sí/default no), rollout+rollback, CI de validación, README con 5 incidentes | Renders dev/prod correctos; HPA `cpu: 1%/75%` en reposo; web 200 vía Service e Ingress; checks: 35 |
 
 > Consejo: cuando dudes entre "aprender una herramienta nueva" o "documentar/
 > probar lo que ya tienes", elige lo segundo. En Junior DevOps contratan a

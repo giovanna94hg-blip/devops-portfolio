@@ -1,0 +1,51 @@
+name: Kubernetes CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "kubernetes-project/**"
+      - ".github/workflows/k8s-ci.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "kubernetes-project/**"
+      - ".github/workflows/k8s-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup kubectl
+        uses: azure/setup-kubectl@v4
+        with:
+          version: v1.33.9
+
+      - name: Renderizar overlays con Kustomize
+        run: |
+          mkdir -p rendered
+          kubectl kustomize kubernetes-project/overlays/dev > rendered/dev.yaml
+          kubectl kustomize kubernetes-project/overlays/prod > rendered/prod.yaml
+          echo "dev: $(grep -c '^kind:' rendered/dev.yaml) recursos"
+          echo "prod: $(grep -c '^kind:' rendered/prod.yaml) recursos"
+
+      - name: Validar manifiestos (dry-run cliente, sin cluster)
+        run: |
+          kubectl apply --dry-run=client -f rendered/dev.yaml
+          kubectl apply --dry-run=client -f rendered/prod.yaml
+
+      - name: Comprobar diferencias dev/prod esperadas
+        run: |
+          # prod: 3 replicas e imagen pineada v3; dev: 2 replicas
+          grep -q "replicas: 3" rendered/prod.yaml || { echo "prod sin 3 replicas"; exit 1; }
+          grep -q "replicas: 2" rendered/dev.yaml || { echo "dev sin 2 replicas"; exit 1; }
+          grep -q "mi-web-segura:v3" rendered/dev.yaml || { echo "dev sin imagen segura v3"; exit 1; }
+          grep -q "APP_ENV: production" rendered/prod.yaml || { echo "prod sin APP_ENV production"; exit 1; }
+          echo "diferencias dev/prod correctas"

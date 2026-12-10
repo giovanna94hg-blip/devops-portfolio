@@ -1,0 +1,16 @@
+# Base comun: los manifiestos de la app web sin diferencias por entorno.
+# El namespace se inyecta aqui una sola vez (los YAML ya no lo repiten).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: k8s-project
+
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - storage.yaml
+  - rbac.yaml
+  - deployment.yaml
+  - service.yaml
+  - ingress.yaml
+  - networkpolicy.yaml

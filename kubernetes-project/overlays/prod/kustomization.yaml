@@ -1,0 +1,25 @@
+# Overlay prod: 3 replicas, nginx 1.27.5 pineada, mensaje production, HPA 3-8.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../../base
+  - hpa.yaml
+
+patches:
+  - target:
+      kind: Deployment
+      name: web-app
+    path: deployment-patch.yaml
+
+configMapGenerator:
+  - name: web-config
+    behavior: merge
+    literals:
+      - APP_ENV=production
+      - APP_MESSAGE=Aplicacion en entorno production
+
+images:
+  - name: mi-web-segura
+    newName: mi-web-segura
+    newTag: "v3"

@@ -51,5 +51,9 @@ echo "9. ESTADO DEL ROLLOUT"
 kubectl rollout status deployment/web-app -n "$NAMESPACE"
 
 echo ""
+echo "10. HPA Y NETWORKPOLICIES"
+kubectl get hpa,networkpolicy -n "$NAMESPACE" 2>/dev/null || true
+
+echo ""
 echo "Verificacion completada."
 

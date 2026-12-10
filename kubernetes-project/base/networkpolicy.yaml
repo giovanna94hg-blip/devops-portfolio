@@ -1,0 +1,40 @@
+# NetworkPolicy del proyecto (deny-by-default en INGRESS).
+#
+# Limitacion verificada en laboratorio (Docker Desktop): su CNI aplica el
+# EGRESS de forma conservadora: con cualquier NP que seleccione al pod,
+# el trafico pod->Service timeout aunque exista una regla egress permisiva
+# equivalente (probado: podSelector, ipBlock ClusterIP y puerto sin destino;
+# solo funciona recuperando el estado sin NP y recreando los objetos).
+# Por eso aqui el egress NO se restringe: default-deny cubre solo Ingress.
+# En un CNI tipo Calico/Cilium se anadiria policyTypes: [Egress] con
+# allow-dns (53) y allow-app (8080) como en la version original del lab.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-ingress
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-from-traefik
+spec:
+  podSelector:
+    matchLabels:
+      app: web-app
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: traefik
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: traefik
+      ports:
+        - protocol: TCP
+          port: 8080
