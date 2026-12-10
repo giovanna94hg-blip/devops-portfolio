@@ -1,0 +1,13 @@
+# El state del capstone vive en S3 (clave capstone/terraform.tfstate):
+# nunca a Git. Si se commitea .terraform.lock.hcl (fija versiones).
+.terraform/
+*.tfstate
+*.tfstate.*
+terraform.tfstate.d/
+crash.log
+crash.*.log
+*.tfplan
+.env
+.env.*
+!.env.example
+.DS_Store

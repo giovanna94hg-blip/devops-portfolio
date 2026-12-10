@@ -449,11 +449,15 @@ anterior. Ritmo sugerido (adáptalo): ~2 sesiones/semana por bloque.
       2 veces (1ª `changed=3` + handler; 2ª `changed=0`, idempotente) y
       `--check` limpio. El equivalente EC2 queda documentado (inventario
       SSH + `dnf`/`systemd`) como práctica pendiente vía SSH real.
-- [ ] **`capstone-project/`** ⭐ El proyecto que une todo y que cuentas en
+- [x] **`capstone-project/`** ⭐ El proyecto que une todo y que cuentas en
       la entrevista: Terraform crea la infraestructura → CI construye y
       publica la imagen → se despliega en K8s (o ECS) → Prometheus/Grafana
       lo monitorizan → una alerta salta de verdad. README con diagrama,
       decisiones, costes y demo en vídeo/capturas.
+      ✅ 2026-12-10 — Cadena completa verificada: CI→GHCR→EC2 (pull, web 200
+      en :80) y observabilidad local con blackbox (FIRING/RESOLVED reales),
+      reutilizando los módulos de red/servidor del lab. Incidentes 404-`/metrics`
+      y puerto loopback-en-EC2 documentados. Demo en capturas pendiente.
 - [ ] **`docs/`** (transversal): diario de aprendizaje — hoy tus labs viven
       en carpetas, pero tus notas sueltas están fuera del portafolio.
       Todo lo que aprendas debería terminar dentro del repo, enlazado.
@@ -507,6 +511,7 @@ anterior. Ritmo sugerido (adáptalo): ~2 sesiones/semana por bloque.
 | 2026-12-10 | terraform-lab (§3)+docker-lab | Ciclo EC2 contra GHCR ejecutado: apply (12 recursos) con `user_data` que prefiere `docker compose pull` de GHCR y la web responde HTTP 200; destroy total posterior | HTTP 200 al intento 8 (~80s); manifest GHCR accesible anónimamente verificado; consola serial vacía esta vez (pull vs fallback no distinguido sin SSH) |
 | 2026-12-10 | linux-lab (§7) | Nueva carpeta de sistemas: guía macOS↔Linux (usuarios/sudo/permisos, launchd↔systemd, cron) y scripts `backup-home.sh` + `audit-users.sh` probados en esta Mac | Dry-run y copia real con rotación verificados (`tar -tzf` OK); auditoría detectó admins locales y clave SSH en `600` |
 | 2026-12-10 | ansible-lab (§7) | Lab Ansible con inventario local y playbook idempotente (`file`+`copy`+handler), ejecutado 2 veces + `--check` + `--syntax-check` | Pasada 1 `changed=3` (handler disparado); pasada 2 `changed=0` (idempotente); EC2 vía SSH documentado como práctica siguiente |
+| 2026-12-10 | capstone-project (§7) ⭐ | Proyecto integrador: stack local (GHCR+Prometheus+blackbox+Alertmanager) con alerta FIRING/RESOLVED real; Terraform reutilizando módulos del lab; ciclo EC2 apply→web :80→destroy | Local: `probe_success=1`, alerta `critical` disparada/resuelta; Nube: 12 recursos, HTTP 200 al intento 9, 0 vivas tras destroy; incidentes documentados |
 
 > Consejo: cuando dudes entre "aprender una herramienta nueva" o "documentar/
 > probar lo que ya tienes", elige lo segundo. En Junior DevOps contratan a
