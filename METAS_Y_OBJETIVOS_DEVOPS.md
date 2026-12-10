@@ -67,8 +67,9 @@ nada comprometedor publicado.
       ✅ 2026-12-08 — `README.md` raíz publicado en el monorepo.
 - [x] **P1 · Badges** (build passing, tecnologías) en el README raíz.
       ✅ 2026-12-08 — 8 badges de stack en el README raíz.
-- [ ] **P1 · LICENSE** en el README raíz (decidir MIT/Apache-2.0 al publicar
+- [x] **P1 · LICENSE** en el README raíz (decidir MIT/Apache-2.0 al publicar
       definitivamente).
+      ✅ 2026-12-10 — `LICENSE` MIT creada en la raíz del monorepo.
 - [ ] **P1 · Un comando de arranque por proyecto** documentado y probado
       por otra persona (o por ti desde cero en otra carpeta).
       *Parcial:* quickstarts documentados y ejecutados en esta máquina
@@ -470,15 +471,29 @@ anterior. Ritmo sugerido (adáptalo): ~2 sesiones/semana por bloque.
       `git log --all --full-history -- "**secret*"` y `gitleaks`/`trufflehog`).
       ✅ 2026-12-09 — Árbol remoto en GitHub y todo el historial limpios
       (ningún commit contuvo jamás `secret.yaml` ni `*.tfstate`).
-- [ ] Escaneo con `gitleaks`/`trufflehog` sobre todo el historial
+- [x] Escaneo con `gitleaks`/`trufflehog` sobre todo el historial
       (pendiente; la revisión manual por paths ya se hizo).
-- [ ] Cada carpeta tiene README ejecutable por un tercero.
-- [ ] CI verde en todos los repos/proyectos que declares.
-- [ ] Cada proyecto tiene capturas o salidas reales (no solo código).
-- [ ] El proyecto integrador cuenta una historia completa de principio a fin.
+      ✅ 2026-12-10 — `gitleaks git .` sobre 30 commits: 2 hallazgos
+      `curl-auth-user` = el ejemplo dummy `admin:admin` documentado;
+      allowlist mínima versionada en `.gitleaks.toml` → re-escaneo **0 leaks**.
+- [x] Cada carpeta tiene README ejecutable por un tercero.
+      ✅ 2026-12-10 — README en las 8 carpetas (docker, kubernetes,
+      terraform, monitoring, networking, linux, ansible, capstone).
+- [x] CI verde en todos los repos/proyectos que declares.
+      ✅ 2026-12-10 — 3 workflows en raíz (docker+GHCR, terraform
+      fmt/validate/tests/plan, kubernetes kubeconform), todos con badge en
+      el README raíz y runs verdes verificados por `gh run watch`.
+- [x] Cada proyecto tiene capturas o salidas reales (no solo código).
+      ✅ 2026-12-10 — Salidas reales en cada README (targets UP, HPA,
+      planes Terraform, alertas FIRING/RESOLVED, healthchecks, `kubectl top`).
+      *Pendiente menor:* capturas de imagen (Grafana dashboard) opcionales.
+- [x] El proyecto integrador cuenta una historia completa de principio a fin.
+      ✅ 2026-12-10 — `capstone-project`: CI→GHCR→EC2→web :80 + alerta real.
 - [ ] Sabes explicar en voz alta, sin leer: flujo de red de tu app, cómo
       despliegas y reviertes, dónde está el state, y qué alerta vigila qué.
+      *Auto-verificación tuya antes de entrevistas (sin evidencia en repo).*
 - [ ] CV/LinkedIn enlazan al repo y nombran las mismas evidencias de aquí.
+      *Pendiente tuyo cuando tengas LinkedIn; el README ya enlaza el repo.*
 
 ---
 
@@ -512,6 +527,7 @@ anterior. Ritmo sugerido (adáptalo): ~2 sesiones/semana por bloque.
 | 2026-12-10 | linux-lab (§7) | Nueva carpeta de sistemas: guía macOS↔Linux (usuarios/sudo/permisos, launchd↔systemd, cron) y scripts `backup-home.sh` + `audit-users.sh` probados en esta Mac | Dry-run y copia real con rotación verificados (`tar -tzf` OK); auditoría detectó admins locales y clave SSH en `600` |
 | 2026-12-10 | ansible-lab (§7) | Lab Ansible con inventario local y playbook idempotente (`file`+`copy`+handler), ejecutado 2 veces + `--check` + `--syntax-check` | Pasada 1 `changed=3` (handler disparado); pasada 2 `changed=0` (idempotente); EC2 vía SSH documentado como práctica siguiente |
 | 2026-12-10 | capstone-project (§7) ⭐ | Proyecto integrador: stack local (GHCR+Prometheus+blackbox+Alertmanager) con alerta FIRING/RESOLVED real; Terraform reutilizando módulos del lab; ciclo EC2 apply→web :80→destroy | Local: `probe_success=1`, alerta `critical` disparada/resuelta; Nube: 12 recursos, HTTP 200 al intento 9, 0 vivas tras destroy; incidentes documentados |
+| 2026-12-10 | Raíz (§0/§8) | Cierre de portafolio: escaneo `gitleaks` completo (2 falsos positivos `admin:admin` → allowlist versionada → 0 leaks), `LICENSE` MIT, badges de los 3 workflows, auditoría final de árbol remoto (145 archivos, sin riesgos) | `gitleaks`: 30 commits / 0 leaks tras allowlist; READMEs 8/8; CI ×3 activa con badge |
 
 > Consejo: cuando dudes entre "aprender una herramienta nueva" o "documentar/
 > probar lo que ya tienes", elige lo segundo. En Junior DevOps contratan a

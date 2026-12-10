@@ -1,0 +1,16 @@
+# Configuracion de gitleaks para este repo (escanear el historial completo).
+# Solo se ignora ("allowlist") el ejemplo dummy admin:admin documentado en
+# monitoring-lab/README.md (credencial de laboratorio local, no un secreto).
+# Todo lo demas debe salir limpio; si un futuro escaneo encuentra algo
+# distinto, hay que rotar esa credencial, no ampliar esta lista a ciegas.
+title = "devops-portfolio gitleaks"
+
+[allowlist]
+description = "Ejemplos publicos de laboratorio (nunca secretos reales)"
+paths = []
+regexTarget = "match"
+regexes = [
+  '''curl -u admin:admin''',
+]
+commits = []
+stopwords = []

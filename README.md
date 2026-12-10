@@ -13,6 +13,9 @@ Este repositorio reúne mis laboratorios y proyectos con evidencia real
 ![Grafana](https://img.shields.io/badge/Grafana-F46800?style=for-the-badge)
 ![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-2088FF?style=for-the-badge)
 ![Linux](https://img.shields.io/badge/Linux-FCC624?style=for-the-badge)
+![Docker CI](https://github.com/giovanna94hg-blip/devops-portfolio/actions/workflows/docker-ci.yml/badge.svg?style=flat-square)
+![Terraform CI](https://github.com/giovanna94hg-blip/devops-portfolio/actions/workflows/terraform-ci.yml/badge.svg?style=flat-square)
+![Kubernetes CI](https://github.com/giovanna94hg-blip/devops-portfolio/actions/workflows/k8s-ci.yml/badge.svg?style=flat-square)
 
 ---
 
