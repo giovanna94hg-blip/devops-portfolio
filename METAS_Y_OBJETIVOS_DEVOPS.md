@@ -251,8 +251,13 @@ outputs útiles (IP pública/privada, AZ, instance ID), ficheros `dev.tfvars`
       (proxy vs directa) — queda por verificar desde tu terminal normal.
 - [ ] **P2 · Segundo recurso realista:** S3 para estáticos o RDS pequeña con
       parametrización; explica elección de instance/storage y backup.
-- [ ] **P2 · Pruebas:** `terraform test` (`.tftest.hcl`) de al menos el módulo
+- [x] **P2 · Pruebas:** `terraform test` (`.tftest.hcl`) de al menos el módulo
       server (nombre/tipo de instancia esperados).
+      ✅ 2026-12-10 — Suites con `mock_provider` en server (3 runs: tipo,
+      AMI, tags, volumen gp3) y network (3 runs: CIDRs, SG /32 con
+      `expect_failures`, asociación con `override_during=plan`), 6/6 en
+      verde en local y en el job `tests` de CI (matriz, sin credenciales).
+      Los tests destaparon y corrigieron el `coalesce(names[0])` frágil.
 
 **Criterio de "hecho":** `terraform plan` limpio desde cero, aplicado y
 destruido sin tocar claves a mano, estado fuera de Git, README con coste y
@@ -438,6 +443,7 @@ anterior. Ritmo sugerido (adáptalo): ~2 sesiones/semana por bloque.
 | 2026-12-09 | terraform-lab (§3) | Tags comunes vía `default_tags` (Project/Owner/ManagedBy) + key pair SSH gestionado por Terraform y output `ssh_command`; todo verificado por plan sin aplicar | Negativo: clave pública inventada rechazada; positivo: 12 to add con `tags_all` completos y `ssh_command` known-after-apply |
 | 2026-12-09 | terraform-lab (§3) | Ciclo SSH aplicado (12 recursos): hallazgo ENOSPC con disco de 8 GB → volumen gp3 de 16 GB parametrizado; web HTTP 200 y clave en `authorized_keys` verificadas; login bloqueado por doble egreso del entorno del asistente | Todo destruido sin residuos; login pendiente de verificar desde terminal normal (un solo egreso) |
 | 2026-12-10 | terraform-lab (§3) | CI de Terraform activa: usuario IAM `github-terraform-ci` con política mínima (plan solo-lectura + lock S3 acotado) y workflow `fmt/validate/plan`; secretos cargados por la operadora desde su terminal (key rotada tras exposición del ID, sin material en el chat) | Runs verdes: `fmt-and-validate` 21s + `plan` 16s (48457899275); `apply` jamás en CI |
+| 2026-12-10 | terraform-lab (§3) | Tests nativos `terraform test` con `mock_provider` para server y network (6 runs); job `tests` con matriz en CI sin credenciales; fix del `coalesce` frágil en network | 6/6 en verde en local; plan real sin regresión (12 to add) |
 
 > Consejo: cuando dudes entre "aprender una herramienta nueva" o "documentar/
 > probar lo que ya tienes", elige lo segundo. En Junior DevOps contratan a

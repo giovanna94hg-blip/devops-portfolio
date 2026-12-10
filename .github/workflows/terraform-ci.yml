@@ -43,6 +43,28 @@ jobs:
       - name: Terraform validate
         run: terraform validate
 
+  tests:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        module: [server, network]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.17.2
+
+      - name: Init module (sin backend, sin credenciales)
+        working-directory: terraform-lab/modules/${{ matrix.module }}
+        run: terraform init -backend=false -input=false
+
+      - name: Terraform tests del modulo ${{ matrix.module }}
+        working-directory: terraform-lab/modules/${{ matrix.module }}
+        run: terraform test -no-color
+
   plan:
     runs-on: ubuntu-latest
     defaults:

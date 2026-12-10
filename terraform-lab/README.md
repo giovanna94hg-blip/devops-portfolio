@@ -216,6 +216,34 @@ Primer run verde verificado (2026-12-10): ambos jobs en éxito
 previo sin credenciales falló correctamente en `init`
 (*No valid credential sources found*) sin aplicar nada.
 
+## Tests nativos (`terraform test`)
+
+Suites con `mock_provider "aws"` (sin tocar AWS ni necesitar
+credenciales), ejecutables en local y en CI:
+
+```bash
+terraform -chdir=modules/server test
+terraform -chdir=modules/network test
+```
+
+- **`modules/server/tests/server.tftest.hcl`** (3 runs): tipo de instancia
+  por variable, AMI explícita respetada, tags `Name`/`Environment`,
+  volumen raíz gp3/16, y lookup de AMI mockeado.
+- **`modules/network/tests/network.tftest.hcl`** (3 runs): CIDRs de
+  VPC/subred, IP pública automática, reglas del SG (SSH solo `/32`, HTTP
+  público), asociación route↔subnet (con `override_resource` +
+  `override_during = plan` para fijar IDs conocidos), y un
+  `expect_failures` que prueba que `0.0.0.0/0` es rechazado.
+
+La CI (`.github/workflows/terraform-ci.yml`) ejecuta ambos suites en el
+job `tests` (matriz por módulo) **sin credenciales**, junto a
+`fmt`/`validate` y el `plan` solo-lectura.
+
+> Nota de depuración: el primer fallo real al escribir estos tests
+> destapó que `coalesce(var.az, data...names[0])` evalúa ambos lados y
+> revienta si el data source devuelve lista vacía. Se corrigió a un
+> condicional perezoso con `try(...)` en `modules/network/main.tf`.
+
 ## Archivos
 
 | Archivo | Qué es |
@@ -228,3 +256,4 @@ previo sin credenciales falló correctamente en `init`
 | `user_data/web-docker.sh` | cloud-init: Docker + Compose/Buildx pineados + web segura en `/opt/devops-lab` |
 | `.terraform.lock.hcl` | Versiones fijadas del provider AWS (sí va a Git) |
 | `ci/tf-ci-policy.json` | Política IAM mínima del usuario de CI (`github-terraform-ci`) |
+| `modules/server/tests/` · `modules/network/tests/` | Suites `terraform test` con `mock_provider` (sin AWS real) |

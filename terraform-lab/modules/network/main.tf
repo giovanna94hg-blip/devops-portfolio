@@ -6,7 +6,9 @@ data "aws_availability_zones" "available" {
 }
 
 locals {
-  az = coalesce(var.availability_zone, data.aws_availability_zones.available.names[0])
+  # OJO: coalesce() evaluaria names[0] aunque availability_zone tenga valor
+  # (y rompe si el data source devuelve lista vacia). Condicional es perezoso.
+  az = var.availability_zone != null ? var.availability_zone : try(data.aws_availability_zones.available.names[0], null)
 
   common_tags = {
     Project     = var.project_name
