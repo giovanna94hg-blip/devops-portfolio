@@ -11,6 +11,7 @@ on:
     paths:
       - "terraform-lab/**"
       - ".github/workflows/terraform-ci.yml"
+  workflow_dispatch:
 
 permissions:
   contents: read
