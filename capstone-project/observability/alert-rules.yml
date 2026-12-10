@@ -1,0 +1,11 @@
+groups:
+  - name: capstone-alerts
+    rules:
+      - alert: CapstoneWebDown
+        expr: probe_success{job="capstone-web"} == 0
+        for: 15s
+        labels:
+          severity: critical
+        annotations:
+          summary: "La web del capstone no responde por HTTP"
+          description: "Blackbox exporter no obtiene un 200 con el contenido esperado (probe_success == 0) durante mas de 15s."

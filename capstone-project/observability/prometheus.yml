@@ -1,0 +1,31 @@
+global:
+  scrape_interval: 15s
+
+rule_files:
+  - "alert-rules.yml"
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["alertmanager:9093"]
+
+scrape_configs:
+  # La web es nginx estatico (sin /metrics): se vigila sondeandola por HTTP
+  # con blackbox_exporter (probe_success), no con un scrape de metricas.
+  - job_name: "capstone-web"
+    metrics_path: /probe
+    params:
+      module: [http_2xx]
+    static_configs:
+      - targets: ["http://web:8080/"]
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox-exporter:9115
+
+  - job_name: "prometheus"
+    static_configs:
+      - targets: ["prometheus:9090"]

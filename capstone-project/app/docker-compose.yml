@@ -1,0 +1,17 @@
+# Capstone: la web segura publicada en GHCR por CI (docker-lab).
+# En la EC2 el user_data clona este repo y levanta ESTE compose tras pull.
+# Fallback local (sin registro): descomenta build y usa Dockerfile.secure.
+services:
+  web:
+    image: ghcr.io/giovanna94hg-blip/devops-portfolio-web:latest
+    # build:
+    #   context: ../../docker-lab
+    #   dockerfile: Dockerfile.secure
+    ports:
+      - "127.0.0.1:18080:8080"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 10s
+      timeout: 3s
+      retries: 3

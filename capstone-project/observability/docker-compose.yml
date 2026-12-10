@@ -1,0 +1,60 @@
+# Observabilidad del capstone (perfil independiente del lab de monitoring).
+# Puertos SOLO loopback y distintos a los del lab para coexistir:
+#   web capstone:        127.0.0.1:18080
+#   Prometheus capstone: 127.0.0.1:19090
+#   Alertmanager:        127.0.0.1:19093
+#   receptor webhook:    127.0.0.1:15001
+services:
+  web:
+    image: ghcr.io/giovanna94hg-blip/devops-portfolio-web:latest
+    ports:
+      - "127.0.0.1:18080:8080"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  blackbox-exporter:
+    image: prom/blackbox-exporter:v0.27.0
+    volumes:
+      - ./blackbox.yml:/etc/blackbox_exporter/config.yml:ro
+    command:
+      - --config.file=/etc/blackbox_exporter/config.yml
+
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    ports:
+      - "127.0.0.1:19090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./alert-rules.yml:/etc/prometheus/alert-rules.yml:ro
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --web.enable-lifecycle
+    depends_on:
+      - web
+
+  alertmanager:
+    image: prom/alertmanager:v0.28.1
+    ports:
+      - "127.0.0.1:19093:9093"
+    volumes:
+      - ./alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+    depends_on:
+      - alert-receiver
+
+  alert-receiver:
+    build: ./alert-receiver
+    ports:
+      - "127.0.0.1:15001:8080"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+networks:
+  default:
+    name: capstone-net
+    driver: bridge
