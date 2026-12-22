@@ -1,0 +1,11 @@
+groups:
+  - name: practice-alerts
+    rules:
+      - alert: TargetDown
+        expr: up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Target de Prometheus caído"
+          description: "El target {{ $labels.instance }} (job {{ $labels.job }}) lleva caído más de 1 minuto."
